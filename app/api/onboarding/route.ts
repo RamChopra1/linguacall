@@ -46,28 +46,30 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const { language, accent, proficiency, daysOfWeek, timeSlot, timezone } = parsed.data;
 
     try {
-        // 3. Find the user row by clerk_id
-        const user = await prisma.user.findUnique({
+        // 3. Upsert user row — creates it if Clerk webhook hasn't fired yet.
+        //    phone_number uses a placeholder; will be overwritten once the user
+        //    adds their number (or when the Clerk webhook updates the row).
+        const user = await prisma.user.upsert({
             where: { clerk_id: userId },
+            create: {
+                clerk_id: userId,
+                phone_number: `PENDING_${userId}`,
+                target_language: language,
+                target_accent: accent,
+                proficiency,
+            },
+            update: {
+                target_language: language,
+                target_accent: accent,
+                proficiency,
+            },
             select: { id: true },
         });
 
-        if (!user) {
-            return NextResponse.json(
-                { error: "User account not found. Please contact support." },
-                { status: 404 }
-            );
-        }
-
-        // 4. Update user preferences + create call schedule in a transaction
+        // 4. Create call schedule (delete any existing active ones first to avoid dupes)
         await prisma.$transaction([
-            prisma.user.update({
-                where: { id: user.id },
-                data: {
-                    target_language: language,
-                    target_accent: accent,
-                    proficiency,
-                },
+            prisma.callSchedule.deleteMany({
+                where: { user_id: user.id, is_active: true },
             }),
             prisma.callSchedule.create({
                 data: {
