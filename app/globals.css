@@ -1,0 +1,315 @@
+/* ── LINGUACALL GLOBAL STYLES ─────────────────────────────────────── */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Google Fonts loaded via next/font in layout.tsx */
+
+:root {
+    --midnight: #1A1208;
+    --warm-dark: #231A0E;
+    --surface: #2C2015;
+    --surface2: #362A1A;
+    --cream: #F5EDD8;
+    --cream-dim: #C9B99A;
+    --coral: #E8673A;
+    --coral-bright: #FF7A4A;
+    --gold: #C9973A;
+    --gold-light: #E8B84B;
+    --sage: #7A9E7E;
+    --text: #F0E6CC;
+    --text-dim: #9A8A72;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--midnight);
+    color: var(--text);
+    font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+}
+
+/* ── CUSTOM CURSOR ──────────────────────────────────────────────────── */
+.cursor {
+    width: 10px;
+    height: 10px;
+    background: var(--coral);
+    border-radius: 50%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+}
+
+.cursor-ring {
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(232, 103, 58, 0.4);
+    border-radius: 50%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+}
+
+/* ── TYPOGRAPHY UTILITIES ────────────────────────────────────────────── */
+.font-playfair {
+    font-family: var(--font-playfair), 'Playfair Display', serif;
+}
+
+.font-dm-mono {
+    font-family: var(--font-dm-mono), 'DM Mono', monospace;
+}
+
+.section-tag {
+    font-family: var(--font-dm-mono), 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 16px;
+}
+
+.section-title {
+    font-family: var(--font-playfair), 'Playfair Display', serif;
+    font-size: clamp(36px, 4vw, 54px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--cream);
+    margin-bottom: 20px;
+}
+
+.section-title em {
+    font-style: italic;
+    color: var(--coral);
+}
+
+.section-sub {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text-dim);
+    max-width: 520px;
+}
+
+/* ── BUTTONS ─────────────────────────────────────────────────────────── */
+.btn-primary {
+    background: var(--coral);
+    color: white;
+    padding: 16px 36px;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    transition: all 0.2s;
+    border: none;
+    cursor: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
+}
+
+.btn-primary:hover {
+    background: var(--coral-bright);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 32px rgba(232, 103, 58, 0.35);
+}
+
+.btn-ghost {
+    color: var(--text-dim);
+    padding: 16px 24px;
+    font-size: 15px;
+    font-weight: 400;
+    text-decoration: none;
+    transition: color 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: none;
+}
+
+.btn-ghost:hover {
+    color: var(--cream);
+}
+
+/* ── CARDS & SURFACES ────────────────────────────────────────────────── */
+.surface-card {
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ── FORM INPUTS ─────────────────────────────────────────────────────── */
+input,
+select,
+textarea {
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--cream);
+    font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-size: 15px;
+    transition: border-color 0.2s;
+    outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--coral);
+}
+
+/* ── SCROLLBAR ───────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--midnight);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--surface2);
+    border-radius: 3px;
+}
+
+/* ── ANIMATIONS ──────────────────────────────────────────────────────── */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.5;
+        transform: scale(0.7);
+    }
+}
+
+@keyframes glowPulse {
+
+    0%,
+    100% {
+        opacity: 0.6;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+}
+
+@keyframes ringExpand {
+    0% {
+        opacity: 0.5;
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.2);
+    }
+}
+
+@keyframes phoneFloat {
+
+    0%,
+    100% {
+        transform: translate(-50%, -50%) translateY(0px) rotate(-2deg);
+    }
+
+    50% {
+        transform: translate(-50%, -50%) translateY(-12px) rotate(-1deg);
+    }
+}
+
+@keyframes avatarPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 3px rgba(232, 103, 58, 0.3), 0 0 0 6px rgba(232, 103, 58, 0.1);
+    }
+
+    50% {
+        box-shadow: 0 0 0 6px rgba(232, 103, 58, 0.4), 0 0 0 12px rgba(232, 103, 58, 0.1);
+    }
+}
+
+@keyframes waveAnim {
+
+    0%,
+    100% {
+        transform: scaleY(0.4);
+        opacity: 0.5;
+    }
+
+    50% {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+@keyframes bubbleFloat {
+
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes scrollLangs {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes fillBar {
+    from {
+        width: 0;
+    }
+}

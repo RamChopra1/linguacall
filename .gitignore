@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.next/
+
+# Env vars — NEVER commit
+.env.local
+.env.*.local
+
+# Prisma
+prisma/migrations/
+
+# Misc
+.DS_Store
+*.pem
+*.log
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
