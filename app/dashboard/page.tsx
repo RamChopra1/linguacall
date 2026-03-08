@@ -1,82 +1,204 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Phone, BarChart3, BookOpen, Settings, Calendar } from "lucide-react";
 
 export default async function DashboardPage() {
     const { userId } = await auth();
     if (!userId) redirect("/sign-in");
 
     return (
-        <div className="min-h-screen bg-[#0f0e17] text-white">
-            {/* Header */}
-            <header className="border-b border-white/5 px-6 md:px-12 py-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
-                        <Phone className="w-4 h-4 text-white" />
-                    </div>
-                    <span className="font-bold text-xl">LinguaCall</span>
-                </div>
-                <nav className="hidden md:flex items-center gap-6 text-sm text-zinc-400">
-                    <Link href="/dashboard" className="text-white font-medium">Dashboard</Link>
-                    <Link href="/schedule" className="hover:text-white transition-colors">Schedule</Link>
-                    <Link href="/progress" className="hover:text-white transition-colors">Progress</Link>
-                    <Link href="/vocabulary" className="hover:text-white transition-colors">Vocabulary</Link>
-                    <Link href="/settings" className="hover:text-white transition-colors">Settings</Link>
+        <div
+            style={{
+                minHeight: "100vh",
+                backgroundColor: "var(--midnight, #1A1208)",
+                color: "var(--cream, #F5EDD8)",
+            }}
+        >
+            {/* Navbar */}
+            <header
+                style={{
+                    backgroundColor: "var(--midnight, #1A1208)",
+                    borderBottom: "1px solid rgba(255,255,255,0.06)",
+                    padding: "0 48px",
+                    height: "64px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                }}
+            >
+                {/* Logo — text only, no icon */}
+                <span
+                    style={{
+                        fontFamily: "var(--font-playfair), 'Playfair Display', serif",
+                        fontWeight: 700,
+                        fontSize: "22px",
+                    }}
+                >
+                    <span style={{ color: "var(--cream, #F5EDD8)" }}>Lingua</span>
+                    <span style={{ color: "var(--coral, #E8673A)" }}>Call</span>
+                </span>
+
+                {/* Nav — Dashboard only until other pages exist */}
+                <nav style={{ display: "flex", alignItems: "center", gap: "24px" }}>
+                    <Link
+                        href="/dashboard"
+                        style={{
+                            color: "var(--coral, #E8673A)",
+                            fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
+                            fontSize: "14px",
+                            fontWeight: 500,
+                            textDecoration: "none",
+                        }}
+                    >
+                        Dashboard
+                    </Link>
                 </nav>
             </header>
 
-            {/* Main */}
-            <main className="max-w-6xl mx-auto px-6 md:px-12 py-12">
-                {/* Welcome */}
-                <div className="mb-10">
-                    <h1 className="text-4xl font-bold mb-2">Good morning 👋</h1>
-                    <p className="text-zinc-400">Your next call is scheduled. Keep your streak going.</p>
+            {/* Main content */}
+            <main style={{ maxWidth: "1024px", margin: "0 auto", padding: "48px 24px" }}>
+
+                {/* Greeting */}
+                <div style={{ marginBottom: "40px" }}>
+                    <h1
+                        style={{
+                            fontFamily: "var(--font-playfair), 'Playfair Display', serif",
+                            fontWeight: 700,
+                            fontSize: "40px",
+                            color: "var(--cream, #F5EDD8)",
+                            marginBottom: "8px",
+                        }}
+                    >
+                        Good morning 👋
+                    </h1>
+                    <p
+                        style={{
+                            fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
+                            color: "var(--text-dim, #9A8A72)",
+                            fontSize: "15px",
+                        }}
+                    >
+                        Your next call is scheduled. Keep your streak going.
+                    </p>
                 </div>
 
-                {/* Onboarding CTA — shown when user hasn&apos;t set up yet */}
-                <div className="glass-card p-8 mb-8 border-indigo-500/30 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-indigo-600/10 to-transparent pointer-events-none" />
-                    <div className="relative">
-                        <div className="inline-flex items-center gap-2 bg-indigo-500/20 text-indigo-300 text-xs font-semibold px-3 py-1 rounded-full mb-4">
-                            🎉 Welcome to LinguaCall!
-                        </div>
-                        <h2 className="text-2xl font-bold mb-2">Complete your setup</h2>
-                        <p className="text-zinc-400 mb-6 max-w-lg">
-                            Choose your language, accent, and call schedule to get your first AI
-                            coaching call.
-                        </p>
-                        <Link href="/onboarding" className="btn-primary inline-flex items-center gap-2">
-                            Set Up My Calls
-                            <Phone className="w-4 h-4" />
-                        </Link>
+                {/* Onboarding CTA card */}
+                <div
+                    style={{
+                        backgroundColor: "var(--surface, #2C2015)",
+                        border: "1px solid rgba(255,255,255,0.06)",
+                        borderRadius: "8px",
+                        padding: "32px",
+                        marginBottom: "32px",
+                    }}
+                >
+                    {/* Badge */}
+                    <div
+                        style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            backgroundColor: "rgba(232,103,58,0.12)",
+                            color: "var(--coral, #E8673A)",
+                            border: "1px solid rgba(232,103,58,0.25)",
+                            borderRadius: "100px",
+                            fontFamily: "var(--font-dm-mono), 'DM Mono', monospace",
+                            fontSize: "12px",
+                            padding: "4px 12px",
+                            marginBottom: "16px",
+                        }}
+                    >
+                        🎉 Welcome to LinguaCall!
                     </div>
+
+                    {/* Heading */}
+                    <h2
+                        style={{
+                            fontFamily: "var(--font-playfair), 'Playfair Display', serif",
+                            fontWeight: 700,
+                            fontSize: "24px",
+                            color: "var(--cream, #F5EDD8)",
+                            marginBottom: "8px",
+                        }}
+                    >
+                        Complete your setup
+                    </h2>
+
+                    {/* Subtext */}
+                    <p
+                        style={{
+                            fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
+                            color: "var(--text-dim, #9A8A72)",
+                            fontSize: "15px",
+                            marginBottom: "24px",
+                            maxWidth: "480px",
+                        }}
+                    >
+                        Choose your language, accent, and call schedule to get your first AI
+                        coaching call.
+                    </p>
+
+                    {/* CTA button */}
+                    <Link
+                        href="/onboarding"
+                        style={{
+                            display: "inline-block",
+                            backgroundColor: "var(--coral, #E8673A)",
+                            color: "#ffffff",
+                            fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
+                            fontWeight: 500,
+                            fontSize: "15px",
+                            padding: "14px 28px",
+                            borderRadius: "4px",
+                            textDecoration: "none",
+                        }}
+                    >
+                        Set Up My Calls →
+                    </Link>
                 </div>
 
                 {/* Stats grid */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div
+                    style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(4, 1fr)",
+                        gap: "2px",
+                        marginBottom: "32px",
+                    }}
+                >
                     {stats.map((stat) => (
-                        <div key={stat.label} className="glass-card p-5">
-                            <p className="text-zinc-500 text-xs uppercase tracking-wider mb-2">{stat.label}</p>
-                            <p className="text-3xl font-bold">{stat.value}</p>
-                        </div>
-                    ))}
-                </div>
-
-                {/* Quick nav cards */}
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {navCards.map((card) => (
-                        <Link
-                            key={card.href}
-                            href={card.href}
-                            className="glass-card p-5 hover:border-indigo-500/30 transition-all duration-200 group block"
+                        <div
+                            key={stat.label}
+                            style={{
+                                backgroundColor: "var(--surface, #2C2015)",
+                                border: "1px solid rgba(255,255,255,0.06)",
+                                borderRadius: "8px",
+                                padding: "20px",
+                            }}
                         >
-                            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center mb-3 group-hover:bg-indigo-500/30 transition-colors">
-                                <card.icon className="w-5 h-5 text-indigo-400" />
-                            </div>
-                            <p className="font-medium">{card.title}</p>
-                            <p className="text-zinc-500 text-sm mt-1">{card.description}</p>
-                        </Link>
+                            <p
+                                style={{
+                                    fontFamily: "var(--font-dm-mono), 'DM Mono', monospace",
+                                    fontSize: "11px",
+                                    color: "var(--text-dim, #9A8A72)",
+                                    textTransform: "uppercase",
+                                    letterSpacing: "0.08em",
+                                    marginBottom: "8px",
+                                }}
+                            >
+                                {stat.label}
+                            </p>
+                            <p
+                                style={{
+                                    fontFamily: "var(--font-playfair), 'Playfair Display', serif",
+                                    fontSize: "28px",
+                                    fontWeight: 700,
+                                    color: "var(--cream, #F5EDD8)",
+                                }}
+                            >
+                                {stat.value}
+                            </p>
+                        </div>
                     ))}
                 </div>
             </main>
@@ -91,9 +213,3 @@ const stats = [
     { label: "Day Streak", value: "0 🔥" },
 ];
 
-const navCards = [
-    { href: "/onboarding", icon: Settings, title: "Onboarding", description: "Choose language & schedule" },
-    { href: "/schedule", icon: Calendar, title: "Schedule", description: "Manage call times" },
-    { href: "/progress", icon: BarChart3, title: "Progress", description: "Score history & charts" },
-    { href: "/vocabulary", icon: BookOpen, title: "Vocabulary", description: "Words from your calls" },
-];
