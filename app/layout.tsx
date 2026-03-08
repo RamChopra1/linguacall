@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, DM_Sans, DM_Mono } from "next/font/google";
 import "./globals.css";
+import { ClerkProvider } from "@clerk/nextjs";
 
 const playfair = Playfair_Display({
     subsets: ["latin"],
@@ -51,23 +52,6 @@ export default function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-    const hasValidKey = clerkKey && !clerkKey.includes("REPLACE_ME");
-
-    if (!hasValidKey) {
-        return (
-            <html
-                lang="en"
-                className={`${playfair.variable} ${dmSans.variable} ${dmMono.variable}`}
-            >
-                <body>{children}</body>
-            </html>
-        );
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { ClerkProvider } = require("@clerk/nextjs");
-
     return (
         <ClerkProvider>
             <html
