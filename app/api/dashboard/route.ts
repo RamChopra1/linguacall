@@ -27,6 +27,11 @@ export async function GET() {
 
         const totalCalls = allCalls.length;
 
+        // Count calls made THIS month
+        const now = new Date();
+        const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        const callsThisMonth = allCalls.filter(c => new Date(c.created_at) >= firstDayOfMonth).length;
+
         let totalScore = 0;
         let ratedCalls = 0;
         let recentCorrections: any[] = [];
@@ -104,8 +109,10 @@ export async function GET() {
         }
 
         return NextResponse.json({
+            profile: user,
             stats: {
                 totalCalls,
+                callsThisMonth,
                 avgScore,
                 wordsLearned,
                 dayStreak

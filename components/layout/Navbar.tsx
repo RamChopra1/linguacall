@@ -3,15 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
+import { useState, useEffect } from "react";
+import { Menu, X } from "lucide-react";
 
 export default function Navbar() {
     const pathname = usePathname();
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+    // Close mobile menu completely on route change
+    useEffect(() => {
+        setIsMenuOpen(false);
+    }, [pathname]);
 
     const links = [
         { href: "/dashboard", label: "Dashboard" },
         { href: "/calls", label: "Calls" },
         { href: "/progress", label: "Progress" },
-        { href: "/vocabulary", label: "Vocabulary" }
+        { href: "/vocabulary", label: "Vocabulary" },
+        { href: "/settings", label: "Settings" }
     ];
 
     return (
@@ -32,8 +41,8 @@ export default function Navbar() {
                                 key={link.href}
                                 href={link.href}
                                 className={`text-sm font-medium transition-colors ${isActive
-                                        ? "text-[var(--coral)]"
-                                        : "text-[var(--text-dim)] hover:text-[var(--cream)]"
+                                    ? "text-[var(--coral)]"
+                                    : "text-[var(--text-dim)] hover:text-[var(--cream)]"
                                     }`}
                             >
                                 {link.label}
@@ -42,7 +51,7 @@ export default function Navbar() {
                     })}
                 </div>
 
-                {/* User Profile */}
+                {/* User Profile & Mobile Toggle */}
                 <div className="flex items-center gap-4">
                     <UserButton
                         afterSignOutUrl="/"
@@ -52,8 +61,38 @@ export default function Navbar() {
                             }
                         }}
                     />
+
+                    {/* Mobile Menu Button */}
+                    <button
+                        className="md:hidden text-[var(--cream)] hover:text-white"
+                        onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        aria-label="Toggle Menu"
+                    >
+                        {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                    </button>
                 </div>
             </div>
+
+            {/* Mobile Dropdown Menu */}
+            {isMenuOpen && (
+                <div className="md:hidden border-t border-white/5 bg-[var(--surface)] px-6 py-4 flex flex-col gap-4 shadow-xl">
+                    {links.map((link) => {
+                        const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+                        return (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                className={`block text-base font-medium transition-colors ${isActive
+                                    ? "text-[var(--coral)]"
+                                    : "text-[var(--text-dim)] hover:text-[var(--cream)]"
+                                    }`}
+                            >
+                                {link.label}
+                            </Link>
+                        );
+                    })}
+                </div>
+            )}
         </nav>
     );
 }

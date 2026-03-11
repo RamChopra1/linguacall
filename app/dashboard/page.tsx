@@ -7,10 +7,12 @@ import LastCallCard from "@/components/dashboard/LastCallCard";
 import CorrectionsPreview from "@/components/dashboard/CorrectionsPreview";
 import WordPreview from "@/components/dashboard/WordPreview";
 import { TestCallButton } from "@/components/dashboard/TestCallButton";
+import UpgradeBanner from "@/components/dashboard/UpgradeBanner";
 
 export default function Dashboard() {
     const [data, setData] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [showToast, setShowToast] = useState(false);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -27,7 +29,31 @@ export default function Dashboard() {
             }
         };
 
-        fetchDashboardData();
+        const checkUpgradeAndFetch = async () => {
+            if (typeof window !== "undefined") {
+                const searchParams = new URLSearchParams(window.location.search);
+                if (searchParams.get("upgraded") === "true") {
+                    try {
+                        const upgradeRes = await fetch("/api/users/me", {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ subscription_tier: "pro" })
+                        });
+
+                        if (upgradeRes.ok) {
+                            setShowToast(true);
+                            setTimeout(() => setShowToast(false), 5000);
+                            window.history.replaceState({}, document.title, window.location.pathname);
+                        }
+                    } catch (err) {
+                        console.error("Failed to process upgrade", err);
+                    }
+                }
+            }
+            await fetchDashboardData();
+        };
+
+        checkUpgradeAndFetch();
     }, []);
 
     if (isLoading) {
@@ -52,6 +78,12 @@ export default function Dashboard() {
 
     return (
         <DashboardLayout>
+            {showToast && (
+                <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[var(--surface)] border border-[var(--sage)] shadow-sm px-4 py-2 rounded-lg flex items-center gap-2 transition-all">
+                    <span className="text-[var(--sage)] font-medium">Welcome to Pro! 🎉</span>
+                </div>
+            )}
+
             {/* Header Area */}
             <div className="mb-10">
                 <h1 className="font-playfair text-4xl text-[var(--cream)] mb-2">
@@ -69,6 +101,11 @@ export default function Dashboard() {
                     )}
                 </div>
             </div>
+
+            {/* Upgrade Upsell for Free Users */}
+            {data.profile?.subscription_tier !== "pro" && (
+                <UpgradeBanner totalCallsThisMonth={data.stats.callsThisMonth} />
+            )}
 
             {/* Test Call Trigger */}
             <TestCallButton />
