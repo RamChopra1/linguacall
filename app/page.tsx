@@ -1,440 +1,19 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-
-/* ── CALL TIMER HOOK ──────────────────────────────────────────── */
-function useCallTimer(initialSecs: number) {
-    const [secs, setSecs] = useState(initialSecs);
-    useEffect(() => {
-        const id = setInterval(() => setSecs((s) => s + 1), 1000);
-        return () => clearInterval(id);
-    }, []);
-    const m = Math.floor(secs / 60).toString().padStart(2, "0");
-    const s = (secs % 60).toString().padStart(2, "0");
-    return `${m}:${s}`;
-}
-
-/* ── CUSTOM CURSOR ────────────────────────────────────────────── */
-function CustomCursor() {
-    const cursorRef = useRef<HTMLDivElement>(null);
-    const ringRef = useRef<HTMLDivElement>(null);
-    const pos = useRef({ mx: 0, my: 0, rx: 0, ry: 0 });
-
-    useEffect(() => {
-        const onMove = (e: MouseEvent) => {
-            pos.current.mx = e.clientX;
-            pos.current.my = e.clientY;
-            if (cursorRef.current) {
-                cursorRef.current.style.left = e.clientX + "px";
-                cursorRef.current.style.top = e.clientY + "px";
-            }
-        };
-        document.addEventListener("mousemove", onMove);
-
-        let raf: number;
-        const animate = () => {
-            pos.current.rx += (pos.current.mx - pos.current.rx) * 0.12;
-            pos.current.ry += (pos.current.my - pos.current.ry) * 0.12;
-            if (ringRef.current) {
-                ringRef.current.style.left = pos.current.rx + "px";
-                ringRef.current.style.top = pos.current.ry + "px";
-            }
-            raf = requestAnimationFrame(animate);
-        };
-        animate();
-
-        const grow = () => {
-            if (!cursorRef.current || !ringRef.current) return;
-            cursorRef.current.style.transform = "translate(-50%,-50%) scale(2)";
-            ringRef.current.style.transform = "translate(-50%,-50%) scale(1.5)";
-            ringRef.current.style.borderColor = "rgba(232,103,58,0.6)";
-        };
-        const shrink = () => {
-            if (!cursorRef.current || !ringRef.current) return;
-            cursorRef.current.style.transform = "translate(-50%,-50%) scale(1)";
-            ringRef.current.style.transform = "translate(-50%,-50%) scale(1)";
-            ringRef.current.style.borderColor = "rgba(232,103,58,0.4)";
-        };
-        document.querySelectorAll("a, button").forEach((el) => {
-            el.addEventListener("mouseenter", grow);
-            el.addEventListener("mouseleave", shrink);
-        });
-
-        return () => {
-            document.removeEventListener("mousemove", onMove);
-            cancelAnimationFrame(raf);
-        };
-    }, []);
-
-    return (
-        <>
-            <div ref={cursorRef} className="cursor" />
-            <div ref={ringRef} className="cursor-ring" />
-        </>
-    );
-}
-
-/* ── PHONE MOCKUP ─────────────────────────────────────────────── */
-function PhoneMockup() {
-    const timer = useCallTimer(522);
-    return (
-        <div style={{ position: "relative", width: 280, height: 560 }}>
-            {/* glow */}
-            <div
-                style={{
-                    position: "absolute",
-                    inset: -60,
-                    background:
-                        "radial-gradient(ellipse at center, rgba(232,103,58,0.2) 0%, transparent 65%)",
-                    borderRadius: "50%",
-                    animation: "glowPulse 3s ease infinite",
-                }}
-            />
-            {/* rings */}
-            {[320, 440, 560].map((sz, i) => (
-                <div
-                    key={sz}
-                    style={{
-                        position: "absolute",
-                        top: "50%",
-                        left: "50%",
-                        width: sz,
-                        height: sz,
-                        borderRadius: "50%",
-                        border: "1px solid rgba(232,103,58,0.2)",
-                        animation: `ringExpand 3s ease infinite`,
-                        animationDelay: `${i * 0.8}s`,
-                    }}
-                />
-            ))}
-
-            {/* phone body */}
-            <div
-                style={{
-                    position: "absolute",
-                    top: "50%",
-                    left: "50%",
-                    width: 260,
-                    height: 520,
-                    background: "linear-gradient(160deg, #2C2015 0%, #1A1208 100%)",
-                    borderRadius: 36,
-                    border: "1px solid rgba(232,103,58,0.3)",
-                    boxShadow:
-                        "0 0 0 1px rgba(232,103,58,0.1), 0 40px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05)",
-                    overflow: "hidden",
-                    animation: "phoneFloat 4s ease-in-out infinite",
-                }}
-            >
-                {/* notch */}
-                <div
-                    style={{
-                        position: "absolute",
-                        top: 12,
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        width: 80,
-                        height: 24,
-                        background: "#1A1208",
-                        borderRadius: "0 0 16px 16px",
-                        zIndex: 10,
-                    }}
-                />
-                {/* screen */}
-                <div
-                    style={{
-                        position: "absolute",
-                        inset: 12,
-                        background: "linear-gradient(160deg, #231A0E 0%, #1A1208 100%)",
-                        borderRadius: 26,
-                        overflow: "hidden",
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 16,
-                    }}
-                >
-                    {/* incoming call badge */}
-                    <div
-                        style={{
-                            background: "rgba(232,103,58,0.15)",
-                            border: "1px solid rgba(232,103,58,0.3)",
-                            borderRadius: 100,
-                            padding: "6px 16px",
-                            fontSize: 11,
-                            letterSpacing: "0.1em",
-                            textTransform: "uppercase",
-                            color: "#E8673A",
-                            fontFamily: "var(--font-dm-mono, monospace)",
-                        }}
-                    >
-                        ● Incoming Call
-                    </div>
-
-                    {/* avatar */}
-                    <div
-                        style={{
-                            width: 72,
-                            height: 72,
-                            borderRadius: "50%",
-                            background:
-                                "linear-gradient(135deg, #E8673A 0%, #C9973A 100%)",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            fontSize: 28,
-                            animation: "avatarPulse 2s ease infinite",
-                        }}
-                    >
-                        🌍
-                    </div>
-
-                    {/* caller info */}
-                    <div style={{ textAlign: "center" }}>
-                        <div
-                            style={{
-                                fontFamily: "var(--font-playfair, serif)",
-                                fontSize: 18,
-                                fontWeight: 700,
-                                color: "#F5EDD8",
-                            }}
-                        >
-                            Sofia
-                        </div>
-                        <div
-                            style={{
-                                fontSize: 12,
-                                color: "#9A8A72",
-                                marginTop: 2,
-                            }}
-                        >
-                            Native Spanish · Mexico City
-                        </div>
-                    </div>
-
-                    {/* waveform */}
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 3,
-                            height: 36,
-                        }}
-                    >
-                        {[8, 20, 32, 24, 36, 20, 28, 12, 24, 16].map((h, i) => (
-                            <div
-                                key={i}
-                                style={{
-                                    width: 3,
-                                    height: h,
-                                    borderRadius: 3,
-                                    background: "#E8673A",
-                                    animation: "waveAnim 1.2s ease infinite",
-                                    animationDelay: `${i * 0.1}s`,
-                                }}
-                            />
-                        ))}
-                    </div>
-
-                    {/* timer */}
-                    <div
-                        style={{
-                            fontFamily: "var(--font-dm-mono, monospace)",
-                            fontSize: 13,
-                            color: "#9A8A72",
-                            letterSpacing: "0.08em",
-                        }}
-                    >
-                        {timer}
-                    </div>
-
-                    {/* call action buttons */}
-                    <div style={{ display: "flex", gap: 20, marginTop: 8 }}>
-                        <div
-                            style={{
-                                width: 48,
-                                height: 48,
-                                borderRadius: "50%",
-                                background: "rgba(255,255,255,0.1)",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontSize: 18,
-                            }}
-                        >
-                            🔇
-                        </div>
-                        <div
-                            style={{
-                                width: 48,
-                                height: 48,
-                                borderRadius: "50%",
-                                background: "#E84040",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontSize: 18,
-                            }}
-                        >
-                            📵
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* speech bubble 1 — right */}
-            <div
-                style={{
-                    position: "absolute",
-                    top: "10%",
-                    right: -180,
-                    background: "#2C2015",
-                    border: "1px solid rgba(201,151,58,0.2)",
-                    borderRadius: 12,
-                    padding: "12px 16px",
-                    fontSize: 12,
-                    lineHeight: 1.5,
-                    color: "#9A8A72",
-                    maxWidth: 160,
-                    animation: "bubbleFloat 4s ease-in-out infinite",
-                }}
-            >
-                <span
-                    style={{
-                        fontFamily: "var(--font-playfair, serif)",
-                        fontStyle: "italic",
-                        color: "#E8B84B",
-                        fontSize: 14,
-                        fontWeight: 700,
-                        display: "block",
-                        marginBottom: 2,
-                    }}
-                >
-                    &ldquo;¿Cómo estuvo tu día?&rdquo;
-                </span>
-                How was your day?
-            </div>
-
-            {/* speech bubble 2 — left */}
-            <div
-                style={{
-                    position: "absolute",
-                    bottom: "20%",
-                    left: -195,
-                    background: "#2C2015",
-                    border: "1px solid rgba(201,151,58,0.2)",
-                    borderRadius: 12,
-                    padding: "12px 16px",
-                    fontSize: 12,
-                    lineHeight: 1.5,
-                    color: "#9A8A72",
-                    maxWidth: 175,
-                    animation: "bubbleFloat 4s ease-in-out infinite",
-                    animationDelay: "2s",
-                }}
-            >
-                <span
-                    style={{
-                        fontFamily: "var(--font-playfair, serif)",
-                        fontStyle: "italic",
-                        color: "#E8B84B",
-                        fontSize: 14,
-                        fontWeight: 700,
-                        display: "block",
-                        marginBottom: 2,
-                    }}
-                >
-                    &ldquo;Muy bien, gracias&rdquo;
-                </span>
-                Very good, thanks
-            </div>
-        </div>
-    );
-}
-
-/* ── LANGUAGES ────────────────────────────────────────────────── */
-const LANGUAGES = [
-    { flag: "🇫🇷", name: "French", accent: "Parisian" },
-    { flag: "🇲🇽", name: "Spanish", accent: "Mexican" },
-    { flag: "🇩🇪", name: "German", accent: "Berliner" },
-    { flag: "🇯🇵", name: "Japanese", accent: "Tokyo" },
-    { flag: "🇧🇷", name: "Portuguese", accent: "Brazilian" },
-    { flag: "🇨🇳", name: "Mandarin", accent: "Beijing" },
-    { flag: "🇮🇹", name: "Italian", accent: "Roman" },
-    { flag: "🇰🇷", name: "Korean", accent: "Seoul" },
-    { flag: "🇬🇧", name: "English", accent: "London" },
-    { flag: "🇦🇪", name: "Arabic", accent: "Gulf" },
-    { flag: "🇮🇳", name: "Hindi", accent: "Mumbai" },
-    { flag: "🇳🇱", name: "Dutch", accent: "Amsterdam" },
-];
+import { auth } from "@clerk/nextjs/server";
+import CustomCursor from "@/components/landing/CustomCursor";
+import PhoneMockup from "@/components/landing/PhoneMockup";
+import LanguageScroll from "@/components/landing/LanguageScroll";
+import Navbar from "@/components/layout/Navbar";
 
 /* ── MAIN PAGE ────────────────────────────────────────────────── */
-export default function LandingPage() {
+export default async function LandingPage() {
+    const { userId } = await auth();
+    const isSignedIn = !!userId;
+
     return (
         <div style={{ background: "#1A1208", color: "#F0E6CC", minHeight: "100vh", overflowX: "hidden" }}>
             <CustomCursor />
-
-            {/* ── NAV ─────────────────────────────────────────────── */}
-            <nav
-                style={{
-                    position: "fixed",
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    zIndex: 100,
-                    padding: "24px 60px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    background: "linear-gradient(to bottom, rgba(26,18,8,0.95), transparent)",
-                }}
-            >
-                <div
-                    style={{
-                        fontFamily: "var(--font-playfair, serif)",
-                        fontSize: 22,
-                        fontWeight: 700,
-                        color: "#F5EDD8",
-                        letterSpacing: "-0.02em",
-                    }}
-                >
-                    Lingua<span style={{ color: "#E8673A" }}>Call</span>
-                </div>
-                <div style={{ display: "flex", gap: 36, alignItems: "center" }}>
-                    <a href="#how" style={{ color: "#9A8A72", textDecoration: "none", fontSize: 14, letterSpacing: "0.04em", fontWeight: 400, transition: "color 0.2s" }}
-                        onMouseEnter={e => (e.currentTarget.style.color = "#F5EDD8")}
-                        onMouseLeave={e => (e.currentTarget.style.color = "#9A8A72")}>
-                        How it works
-                    </a>
-                    <a href="#features" style={{ color: "#9A8A72", textDecoration: "none", fontSize: 14, letterSpacing: "0.04em", fontWeight: 400, transition: "color 0.2s" }}
-                        onMouseEnter={e => (e.currentTarget.style.color = "#F5EDD8")}
-                        onMouseLeave={e => (e.currentTarget.style.color = "#9A8A72")}>
-                        Features
-                    </a>
-                    <a href="#pricing" style={{ color: "#9A8A72", textDecoration: "none", fontSize: 14, letterSpacing: "0.04em", fontWeight: 400, transition: "color 0.2s" }}
-                        onMouseEnter={e => (e.currentTarget.style.color = "#F5EDD8")}
-                        onMouseLeave={e => (e.currentTarget.style.color = "#9A8A72")}>
-                        Pricing
-                    </a>
-                    <Link href="/sign-up"
-                        style={{
-                            background: "#E8673A",
-                            color: "white",
-                            padding: "10px 24px",
-                            borderRadius: 4,
-                            fontWeight: 500,
-                            fontSize: 14,
-                            letterSpacing: "0.02em",
-                            textDecoration: "none",
-                            transition: "background 0.2s",
-                        }}
-                        onMouseEnter={e => (e.currentTarget.style.background = "#FF7A4A")}
-                        onMouseLeave={e => (e.currentTarget.style.background = "#E8673A")}>
-                        Get Started Free
-                    </Link>
-                </div>
-            </nav>
+            <Navbar />
 
             {/* ── HERO ─────────────────────────────────────────────── */}
             <section
@@ -545,9 +124,15 @@ export default function LandingPage() {
                             animation: "fadeUp 0.8s 0.3s ease both",
                         }}
                     >
-                        <Link href="/sign-up" className="btn-primary">
-                            Book Your First Call <span>→</span>
-                        </Link>
+                        {!isSignedIn ? (
+                            <Link href="/sign-up" className="btn-primary">
+                                Book Your First Call <span>→</span>
+                            </Link>
+                        ) : (
+                            <Link href="/dashboard" className="btn-primary">
+                                Go to Dashboard <span>→</span>
+                            </Link>
+                        )}
                         <a href="#how" className="btn-ghost">
                             See how it works
                         </a>
@@ -640,8 +225,6 @@ export default function LandingPage() {
                                 borderRadius: i === 0 ? "12px 0 0 12px" : i === arr.length - 1 ? "0 12px 12px 0" : 0,
                                 transition: "background 0.3s",
                             }}
-                            onMouseEnter={e => (e.currentTarget.style.background = "#362A1A")}
-                            onMouseLeave={e => (e.currentTarget.style.background = "#2C2015")}
                         >
                             <div
                                 style={{
@@ -691,50 +274,7 @@ export default function LandingPage() {
             </section>
 
             {/* ── LANGUAGE SCROLL ──────────────────────────────────── */}
-            <div style={{ background: "#2C2015", padding: "80px 0", overflow: "hidden" }}>
-                <div style={{ overflow: "hidden" }}>
-                    <div
-                        style={{
-                            display: "flex",
-                            gap: 12,
-                            animation: "scrollLangs 20s linear infinite",
-                            width: "max-content",
-                        }}
-                    >
-                        {[...LANGUAGES, ...LANGUAGES].map((lang, i) => (
-                            <div
-                                key={i}
-                                style={{
-                                    background: "#362A1A",
-                                    border: "1px solid rgba(255,255,255,0.06)",
-                                    borderRadius: 100,
-                                    padding: "12px 24px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 10,
-                                    whiteSpace: "nowrap",
-                                    transition: "border-color 0.2s",
-                                }}
-                                onMouseEnter={e => (e.currentTarget.style.borderColor = "rgba(232,103,58,0.3)")}
-                                onMouseLeave={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)")}
-                            >
-                                <span style={{ fontSize: 20 }}>{lang.flag}</span>
-                                <span style={{ fontSize: 14, color: "#9A8A72" }}>{lang.name}</span>
-                                <span
-                                    style={{
-                                        fontSize: 11,
-                                        color: "#E8673A",
-                                        fontFamily: "var(--font-dm-mono, monospace)",
-                                        letterSpacing: "0.06em",
-                                    }}
-                                >
-                                    {lang.accent}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
+            <LanguageScroll />
 
             {/* ── FEATURES ─────────────────────────────────────────── */}
             <section id="features" style={{ padding: "120px 60px" }}>
@@ -798,8 +338,6 @@ export default function LandingPage() {
                                 position: "relative",
                                 overflow: "hidden",
                             }}
-                            onMouseEnter={e => { if (!f.featured) e.currentTarget.style.background = "#362A1A"; }}
-                            onMouseLeave={e => { if (!f.featured) e.currentTarget.style.background = "#2C2015"; }}
                         >
                             <div
                                 style={{
@@ -1163,30 +701,7 @@ export default function LandingPage() {
                                 </li>
                             ))}
                         </ul>
-                        <Link
-                            href="/sign-up"
-                            style={{
-                                display: "block",
-                                textAlign: "center",
-                                padding: 14,
-                                borderRadius: 4,
-                                fontSize: 14,
-                                fontWeight: 500,
-                                textDecoration: "none",
-                                transition: "all 0.2s",
-                                letterSpacing: "0.02em",
-                                border: "1px solid rgba(255,255,255,0.15)",
-                                color: "#9A8A72",
-                            }}
-                            onMouseEnter={e => {
-                                e.currentTarget.style.borderColor = "#E8673A";
-                                e.currentTarget.style.color = "#F5EDD8";
-                            }}
-                            onMouseLeave={e => {
-                                e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)";
-                                e.currentTarget.style.color = "#9A8A72";
-                            }}
-                        >
+                        <Link href="/sign-up" className="btn-ghost" style={{ width: "100%", justifyContent: "center", border: "1px solid rgba(255,255,255,0.15)" }}>
                             Start Free
                         </Link>
                     </div>
@@ -1255,6 +770,7 @@ export default function LandingPage() {
                                         display: "flex",
                                         alignItems: "center",
                                         gap: 10,
+                                        justifyContent: "center",
                                     }}
                                 >
                                     <span style={{ color: "#E8673A", fontWeight: 700 }}>✓</span>
@@ -1262,30 +778,7 @@ export default function LandingPage() {
                                 </li>
                             ))}
                         </ul>
-                        <Link
-                            href="/sign-up"
-                            style={{
-                                display: "block",
-                                textAlign: "center",
-                                padding: 14,
-                                borderRadius: 4,
-                                fontSize: 14,
-                                fontWeight: 500,
-                                textDecoration: "none",
-                                background: "#E8673A",
-                                color: "white",
-                                transition: "all 0.2s",
-                                letterSpacing: "0.02em",
-                            }}
-                            onMouseEnter={e => {
-                                e.currentTarget.style.background = "#FF7A4A";
-                                e.currentTarget.style.boxShadow = "0 8px 24px rgba(232,103,58,0.4)";
-                            }}
-                            onMouseLeave={e => {
-                                e.currentTarget.style.background = "#E8673A";
-                                e.currentTarget.style.boxShadow = "none";
-                            }}
-                        >
+                        <Link href="/sign-up" className="btn-primary" style={{ width: "100%", justifyContent: "center" }}>
                             Start Pro — $19.99/mo
                         </Link>
                     </div>
@@ -1305,6 +798,7 @@ export default function LandingPage() {
                     style={{
                         position: "absolute",
                         inset: 0,
+                        zIndex: 0,
                         background:
                             "radial-gradient(ellipse 60% 80% at 50% 50%, rgba(232,103,58,0.08) 0%, transparent 70%)",
                         pointerEvents: "none",

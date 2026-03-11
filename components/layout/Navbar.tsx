@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UserButton } from "@clerk/nextjs";
+import { UserButton, useAuth } from "@clerk/nextjs";
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 
 export default function Navbar() {
     const pathname = usePathname();
+    const { isSignedIn } = useAuth();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     // Close mobile menu completely on route change
@@ -15,19 +16,27 @@ export default function Navbar() {
         setIsMenuOpen(false);
     }, [pathname]);
 
-    const links = [
-        { href: "/dashboard", label: "Dashboard" },
-        { href: "/calls", label: "Calls" },
-        { href: "/progress", label: "Progress" },
-        { href: "/vocabulary", label: "Vocabulary" },
-        { href: "/settings", label: "Settings" }
-    ];
+    const links = pathname === "/" 
+        ? [
+            { href: "#how", label: "How it works" },
+            { href: "#features", label: "Features" },
+            { href: "#pricing", label: "Pricing" }
+        ]
+        : [
+            { href: "/dashboard", label: "Dashboard" },
+            { href: "/calls", label: "Calls" },
+            { href: "/progress", label: "Progress" },
+            { href: "/vocabulary", label: "Vocabulary" },
+            { href: "/settings", label: "Settings" }
+        ];
+
+    const showDashboardLinks = pathname !== "/";
 
     return (
         <nav className="w-full bg-[var(--midnight)] border-b border-white/5 sticky top-0 z-50">
             <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between">
                 {/* Logo */}
-                <Link href="/dashboard" className="flex items-center gap-1">
+                <Link href={pathname === "/" ? "/" : "/dashboard"} className="flex items-center gap-1">
                     <span className="font-playfair text-2xl text-[var(--cream)] font-semibold tracking-tight">Lingua</span>
                     <span className="font-playfair text-2xl text-[var(--coral)] font-semibold tracking-tight">Call</span>
                 </Link>
@@ -53,13 +62,19 @@ export default function Navbar() {
 
                 {/* User Profile & Mobile Toggle */}
                 <div className="flex items-center gap-4">
-                    <UserButton
-                        appearance={{
-                            elements: {
-                                userButtonAvatarBox: "w-8 h-8 rounded-full border border-white/10"
-                            }
-                        }}
-                    />
+                    {isSignedIn ? (
+                        <UserButton
+                            appearance={{
+                                elements: {
+                                    userButtonAvatarBox: "w-8 h-8 rounded-full border border-white/10"
+                                }
+                            }}
+                        />
+                    ) : (
+                        <Link href="/sign-up" className="bg-[var(--coral)] text-white px-5 py-2 rounded-sm text-sm font-medium hover:bg-[var(--coral-bright)] transition-colors">
+                            Get Started
+                        </Link>
+                    )}
 
                     {/* Mobile Menu Button */}
                     <button
