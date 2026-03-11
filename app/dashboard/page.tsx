@@ -1,99 +1,107 @@
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
-import Link from "next/link";
-import { Phone, BarChart3, BookOpen, Settings, Calendar } from "lucide-react";
+"use client";
 
-export default async function DashboardPage() {
-    const { userId } = await auth();
-    if (!userId) redirect("/sign-in");
+import { useEffect, useState } from "react";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import StatsRow from "@/components/dashboard/StatsRow";
+import LastCallCard from "@/components/dashboard/LastCallCard";
+import CorrectionsPreview from "@/components/dashboard/CorrectionsPreview";
+import WordPreview from "@/components/dashboard/WordPreview";
+import { TestCallButton } from "@/components/dashboard/TestCallButton";
+
+export default function Dashboard() {
+    const [data, setData] = useState<any>(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchDashboardData = async () => {
+            try {
+                const res = await fetch("/api/dashboard");
+                if (res.ok) {
+                    const json = await res.json();
+                    setData(json);
+                }
+            } catch (err) {
+                console.error("Failed to load dashboard data", err);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchDashboardData();
+    }, []);
+
+    if (isLoading) {
+        return (
+            <DashboardLayout>
+                <div className="flex h-[60vh] items-center justify-center">
+                    <div className="w-8 h-8 flex border-2 border-[var(--coral)] border-t-transparent rounded-full animate-spin" />
+                </div>
+            </DashboardLayout>
+        );
+    }
+
+    if (!data) {
+        return (
+            <DashboardLayout>
+                <div className="text-center text-[var(--text-dim)] pt-20">
+                    Failed to load dashboard
+                </div>
+            </DashboardLayout>
+        );
+    }
 
     return (
-        <div className="min-h-screen bg-[#0f0e17] text-white">
-            {/* Header */}
-            <header className="border-b border-white/5 px-6 md:px-12 py-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
-                        <Phone className="w-4 h-4 text-white" />
-                    </div>
-                    <span className="font-bold text-xl">LinguaCall</span>
-                </div>
-                <nav className="hidden md:flex items-center gap-6 text-sm text-zinc-400">
-                    <Link href="/dashboard" className="text-white font-medium">Dashboard</Link>
-                    <Link href="/schedule" className="hover:text-white transition-colors">Schedule</Link>
-                    <Link href="/progress" className="hover:text-white transition-colors">Progress</Link>
-                    <Link href="/vocabulary" className="hover:text-white transition-colors">Vocabulary</Link>
-                    <Link href="/settings" className="hover:text-white transition-colors">Settings</Link>
-                </nav>
-            </header>
-
-            {/* Main */}
-            <main className="max-w-6xl mx-auto px-6 md:px-12 py-12">
-                {/* Welcome */}
-                <div className="mb-10">
-                    <h1 className="text-4xl font-bold mb-2">Good morning 👋</h1>
-                    <p className="text-zinc-400">Your next call is scheduled. Keep your streak going.</p>
-                </div>
-
-                {/* Onboarding CTA — shown when user hasn&apos;t set up yet */}
-                <div className="glass-card p-8 mb-8 border-indigo-500/30 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-indigo-600/10 to-transparent pointer-events-none" />
-                    <div className="relative">
-                        <div className="inline-flex items-center gap-2 bg-indigo-500/20 text-indigo-300 text-xs font-semibold px-3 py-1 rounded-full mb-4">
-                            🎉 Welcome to LinguaCall!
+        <DashboardLayout>
+            {/* Header Area */}
+            <div className="mb-10">
+                <h1 className="font-playfair text-4xl text-[var(--cream)] mb-2">
+                    Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}
+                </h1>
+                <div className="flex items-center gap-3">
+                    <p className="text-[var(--text-dim)]">
+                        Here is your learning summary
+                    </p>
+                    {data.lastCall && data.lastCall.status === "scheduled" && (
+                        <div className="flex items-center gap-2 bg-[var(--coral)]/10 text-[var(--coral)] px-3 py-1 rounded-full text-sm font-medium">
+                            <span className="w-2 h-2 rounded-full bg-[var(--coral)] animate-pulse" />
+                            Live Call Setup
                         </div>
-                        <h2 className="text-2xl font-bold mb-2">Complete your setup</h2>
-                        <p className="text-zinc-400 mb-6 max-w-lg">
-                            Choose your language, accent, and call schedule to get your first AI
-                            coaching call.
-                        </p>
-                        <Link href="/onboarding" className="btn-primary inline-flex items-center gap-2">
-                            Set Up My Calls
-                            <Phone className="w-4 h-4" />
-                        </Link>
-                    </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Test Call Trigger */}
+            <TestCallButton />
+
+            {/* Stats Row */}
+            <div className="mb-10">
+                <StatsRow
+                    totalCalls={data.stats.totalCalls}
+                    avgScore={data.stats.avgScore}
+                    wordsLearned={data.stats.wordsLearned}
+                    dayStreak={data.stats.dayStreak}
+                />
+            </div>
+
+            {/* Main Content Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+                {/* Left Column */}
+                <div className="flex flex-col gap-8">
+                    <LastCallCard call={data.lastCall} />
                 </div>
 
-                {/* Stats grid */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                    {stats.map((stat) => (
-                        <div key={stat.label} className="glass-card p-5">
-                            <p className="text-zinc-500 text-xs uppercase tracking-wider mb-2">{stat.label}</p>
-                            <p className="text-3xl font-bold">{stat.value}</p>
-                        </div>
-                    ))}
+                {/* Right Column */}
+                <div className="flex flex-col gap-8">
+                    {data.recentCorrections?.length > 0 && (
+                        <CorrectionsPreview corrections={data.recentCorrections} />
+                    )}
                 </div>
+            </div>
 
-                {/* Quick nav cards */}
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {navCards.map((card) => (
-                        <Link
-                            key={card.href}
-                            href={card.href}
-                            className="glass-card p-5 hover:border-indigo-500/30 transition-all duration-200 group block"
-                        >
-                            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center mb-3 group-hover:bg-indigo-500/30 transition-colors">
-                                <card.icon className="w-5 h-5 text-indigo-400" />
-                            </div>
-                            <p className="font-medium">{card.title}</p>
-                            <p className="text-zinc-500 text-sm mt-1">{card.description}</p>
-                        </Link>
-                    ))}
-                </div>
-            </main>
-        </div>
+            {/* Bottom Full Width Area */}
+            {data.wordPreview?.length > 0 && (
+                <WordPreview words={data.wordPreview} />
+            )}
+        </DashboardLayout>
     );
 }
-
-const stats = [
-    { label: "Total Calls", value: "0" },
-    { label: "Avg Score", value: "—" },
-    { label: "Words Learned", value: "0" },
-    { label: "Day Streak", value: "0 🔥" },
-];
-
-const navCards = [
-    { href: "/onboarding", icon: Settings, title: "Onboarding", description: "Choose language & schedule" },
-    { href: "/schedule", icon: Calendar, title: "Schedule", description: "Manage call times" },
-    { href: "/progress", icon: BarChart3, title: "Progress", description: "Score history & charts" },
-    { href: "/vocabulary", icon: BookOpen, title: "Vocabulary", description: "Words from your calls" },
-];

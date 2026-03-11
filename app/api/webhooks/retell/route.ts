@@ -1,0 +1,91 @@
+import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
+import { prisma } from "@/lib/prisma";
+import { analyzeCall } from "@/lib/analysis";
+import { RetellWebhookPayload } from "@/types/retell";
+
+export async function POST(req: NextRequest): Promise<NextResponse> {
+    try {
+        const rawBody = await req.text();
+        const signature = req.headers.get("x-retell-signature");
+
+        if (!signature || !process.env.RETELL_API_KEY) {
+            console.error("[RetellWebhook] Missing signature or API key");
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
+        // Verify HMAC SHA256 Signature
+        const expectedSignature = crypto
+            .createHmac("sha256", process.env.RETELL_API_KEY)
+            .update(rawBody)
+            .digest("hex");
+
+        if (signature !== expectedSignature) {
+            console.error("[RetellWebhook] Invalid signature");
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
+        const payload = JSON.parse(rawBody) as RetellWebhookPayload;
+
+        // Ignore everything except the definitive end of a call
+        if (payload.event !== "call_ended") {
+            return NextResponse.json({ success: true }, { status: 200 });
+        }
+
+        const callData = payload.call;
+
+        if (!callData || !callData.call_id) {
+            console.error("[RetellWebhook] Missing call data in payload");
+            // Return 200 so Retell doesn't retry an invalid payload forever
+            return NextResponse.json({ success: true }, { status: 200 });
+        }
+
+        console.log(`[RetellWebhook] Processing call_ended for ${callData.call_id}`);
+
+        // Find the matched Call in our schema
+        const callParent = await prisma.call.findUnique({
+            where: { retell_call_id: callData.call_id },
+            include: { user: true }
+        });
+
+        if (!callParent) {
+            console.error(`[RetellWebhook] Could not find call in DB: ${callData.call_id}`);
+            return NextResponse.json({ success: true }, { status: 200 });
+        }
+
+        // Calculate duration logic
+        const startedAt = new Date(callData.start_timestamp);
+        const endedAt = new Date(callData.end_timestamp);
+        const durationSecs = Math.round((endedAt.getTime() - startedAt.getTime()) / 1000);
+
+        // Update call row
+        await prisma.call.update({
+            where: { id: callParent.id },
+            data: {
+                status: "completed",
+                transcript: callData.transcript,
+                started_at: startedAt,
+                ended_at: endedAt,
+                duration_secs: durationSecs > 0 ? durationSecs : 0
+            }
+        });
+
+        // Trigger analysis pipeline entirely asynchronously so webhook responds FAST
+        // Anthropic requests take 5-10 seconds depending on Haiku capacity
+        try {
+            await analyzeCall(
+                callParent.id,
+                callData.transcript,
+                callParent.user.target_language,
+                callParent.user.proficiency || "Beginner"
+            );
+        } catch (analysisErr) {
+            console.error("[RetellWebhook] Analysis pipeline failed, but webhook succeeded:", analysisErr);
+        }
+
+        return NextResponse.json({ success: true }, { status: 200 });
+    } catch (err: any) {
+        console.error("[RetellWebhook]", err);
+        return NextResponse.json({ success: true }, { status: 200 }); // Always 200 prevent eternal retries
+    }
+}

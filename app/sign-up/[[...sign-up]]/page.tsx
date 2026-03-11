@@ -2,31 +2,44 @@ import { SignUp } from "@clerk/nextjs";
 
 export default function SignUpPage() {
     return (
-        <div className="min-h-screen bg-[#0f0e17] flex items-center justify-center px-4">
+        <div
+            className="flex items-center justify-center px-4"
+            style={{ minHeight: "100vh", backgroundColor: "var(--midnight, #1A1208)" }}
+        >
             <div className="w-full max-w-md">
                 <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold mb-2">Start speaking today</h1>
-                    <p className="text-zinc-400">
+                    <h1
+                        style={{
+                            fontFamily: "var(--font-playfair), 'Playfair Display', serif",
+                            color: "var(--cream, #F5EDD8)",
+                            fontSize: "36px",
+                            marginBottom: "8px",
+                            fontWeight: "700",
+                        }}
+                    >
+                        Start speaking today
+                    </h1>
+                    <p style={{ color: "var(--text-dim, #9A8A72)" }}>
                         Create your account — the AI calls you at your time, every time.
                     </p>
                 </div>
                 <SignUp
                     appearance={{
+                        variables: {
+                            colorBackground: "#2C2015",
+                            colorInputBackground: "#1A1208",
+                            colorInputText: "#F0E6CC",
+                            colorText: "#F0E6CC",
+                            colorTextSecondary: "#9A8A72",
+                            colorPrimary: "#E8673A",
+                            colorDanger: "#E84040",
+                            borderRadius: "4px",
+                            fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
+                        },
                         elements: {
-                            rootBox: "w-full",
-                            card: "bg-[#1e1c2d] border border-white/10 shadow-2xl rounded-2xl",
-                            headerTitle: "text-white",
-                            headerSubtitle: "text-zinc-400",
-                            formButtonPrimary:
-                                "bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white",
-                            formFieldInput:
-                                "bg-[#0f0e17] border-white/10 text-white placeholder-zinc-600",
-                            formFieldLabel: "text-zinc-300",
-                            identityPreviewText: "text-white",
-                            identityPreviewEditButtonIcon: "text-zinc-400",
-                            footerActionLink: "text-indigo-400 hover:text-indigo-300",
-                            dividerLine: "bg-white/10",
-                            dividerText: "text-zinc-500",
+                            card: "shadow-none border border-white/10",
+                            headerTitle: "font-playfair text-[#F5EDD8]",
+                            formButtonPrimary: "bg-[#E8673A] hover:bg-[#FF7A4A]",
                         },
                     }}
                 />
