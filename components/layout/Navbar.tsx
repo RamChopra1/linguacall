@@ -30,7 +30,6 @@ export default function Navbar() {
             { href: "/settings", label: "Settings" }
         ];
 
-    const showDashboardLinks = pathname !== "/";
 
     return (
         <nav className="w-full bg-[var(--midnight)] border-b border-white/5 sticky top-0 z-50">

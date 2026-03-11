@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+import { Prisma } from "@prisma/client";
+
 export async function GET(req: NextRequest) {
     try {
         const { userId: clerkId } = await auth();
@@ -22,7 +25,7 @@ export async function GET(req: NextRequest) {
         const searchParams = req.nextUrl.searchParams;
         const filter = searchParams.get('filter') || 'all';
 
-        let whereClause: any = { user_id: user.id };
+        const whereClause: Prisma.WordListWhereInput = { user_id: user.id };
         if (filter === 'learning') {
             whereClause.mastered = false;
         } else if (filter === 'mastered') {
@@ -39,7 +42,7 @@ export async function GET(req: NextRequest) {
 
         return NextResponse.json({ words }, { status: 200 });
 
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error("[GET /api/vocabulary]", err);
         return NextResponse.json({ error: "Server error" }, { status: 500 });
     }

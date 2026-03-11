@@ -7,12 +7,13 @@ import CorrectionCard from "@/components/calls/CorrectionCard";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useParams } from "next/navigation";
+import { Call } from "@/types/call";
 
 export default function CallDetailPage() {
     const params = useParams();
     const id = params.id as string;
 
-    const [call, setCall] = useState<any>(null);
+    const [call, setCall] = useState<Call | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -96,7 +97,7 @@ export default function CallDetailPage() {
                             <div>
                                 <h2 className="font-playfair text-2xl text-[var(--cream)] mb-6">Corrections</h2>
                                 <div className="flex flex-col gap-4">
-                                    {(analysis.corrections as any[]).map((corr, idx) => (
+                                    {analysis.corrections.map((corr, idx) => (
                                         <CorrectionCard key={idx} correction={corr} />
                                     ))}
                                 </div>
@@ -108,12 +109,12 @@ export default function CallDetailPage() {
                             <div>
                                 <h2 className="font-playfair text-2xl text-[var(--cream)] mb-6">New Vocabulary</h2>
                                 <div className="flex flex-col gap-4">
-                                    {(analysis.new_words as any[]).map((word, idx) => (
+                                    {analysis.new_words.map((word, idx) => (
                                         <div key={idx} className="bg-[var(--surface)] border border-white/5 rounded-xl p-6">
                                             <h3 className="font-playfair text-2xl text-[var(--cream)] mb-2">{word.word}</h3>
                                             <p className="text-[var(--text-dim)] font-medium mb-3">{word.definition}</p>
                                             <p className="text-[var(--text-dim)] text-sm italic border-l-2 border-white/10 pl-3">
-                                                "{word.example}"
+                                                &quot;{word.example}&quot;
                                             </p>
                                         </div>
                                     ))}

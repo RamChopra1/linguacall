@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
     try {
         const { userId: clerkId } = await auth();
@@ -43,7 +45,7 @@ export async function GET() {
 
         return NextResponse.json({ chartData }, { status: 200 });
 
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error("[GET /api/progress]", err);
         return NextResponse.json({ error: "Server error" }, { status: 500 });
     }

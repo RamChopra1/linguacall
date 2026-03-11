@@ -3,11 +3,12 @@
 import { useEffect, useState, useMemo } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import WordCard from "@/components/vocabulary/WordCard";
+import { Word } from "@/types/vocabulary";
 
 type FilterType = "all" | "learning" | "mastered";
 
 export default function VocabularyPage() {
-    const [words, setWords] = useState<any[]>([]);
+    const [words, setWords] = useState<Word[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [activeFilter, setActiveFilter] = useState<FilterType>("all");
 
@@ -51,7 +52,7 @@ export default function VocabularyPage() {
             <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div>
                     <h1 className="font-playfair text-4xl text-[var(--cream)] mb-2">Your Vocabulary</h1>
-                    <p className="text-[var(--text-dim)]">Track and master the words you've learned from past sessions.</p>
+                    <p className="text-[var(--text-dim)]">Track and master the words you&apos;ve learned from past sessions.</p>
                 </div>
 
                 {/* Stats Row */}

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 import { analyzeCall } from "@/lib/analysis";
 import { RetellWebhookPayload } from "@/types/retell";
 
@@ -93,7 +95,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         }
 
         return NextResponse.json({ success: true }, { status: 200 });
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error("[RetellWebhook]", err);
         return NextResponse.json({ success: true }, { status: 200 }); // Always 200 prevent eternal retries
     }

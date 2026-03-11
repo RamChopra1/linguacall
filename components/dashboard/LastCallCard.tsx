@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { Call } from "@/types/call";
+
 interface LastCallCardProps {
-    call: any; // Type accurately mapped later in parent
+    call: Call | null;
 }
 
 export default function LastCallCard({ call }: LastCallCardProps) {
@@ -50,7 +52,7 @@ export default function LastCallCard({ call }: LastCallCardProps) {
             </div>
 
             <div className="flex flex-col gap-6 flex-grow justify-center">
-                {scores.map((score, index) => (
+                {scores.map((score) => (
                     <div key={score.label} className="w-full">
                         <div className="flex justify-between items-end mb-2">
                             <span className="text-sm font-medium text-[var(--cream)]">{score.label}</span>

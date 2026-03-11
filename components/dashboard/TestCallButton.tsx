@@ -22,8 +22,8 @@ export function TestCallButton() {
             }
 
             setMessage(`Success! Call ID: ${data.callId}`);
-        } catch (err: any) {
-            setError(err.message);
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : "Unknown error");
         } finally {
             setLoading(false);
         }

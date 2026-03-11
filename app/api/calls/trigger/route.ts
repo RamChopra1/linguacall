@@ -1,9 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { initiateCall } from "@/lib/retell";
 
-export async function POST(req: NextRequest): Promise<NextResponse> {
+export const dynamic = "force-dynamic";
+
+export async function POST(): Promise<NextResponse> {
     try {
         const { userId: clerkId } = await auth();
 
@@ -57,10 +59,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         );
 
         return NextResponse.json({ success: true, callId }, { status: 200 });
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error("[POST /api/calls/trigger]", err);
+        const message = err instanceof Error ? err.message : "Unknown error";
         return NextResponse.json(
-            { error: "Call failed to connect. Please try again.", details: err.message },
+            { error: "Call failed to connect. Please try again.", details: message },
             { status: 500 }
         );
     }

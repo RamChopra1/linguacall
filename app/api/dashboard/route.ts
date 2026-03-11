@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
     try {
         const { userId: clerkId } = await auth();
@@ -34,7 +36,7 @@ export async function GET() {
 
         let totalScore = 0;
         let ratedCalls = 0;
-        let recentCorrections: any[] = [];
+        const recentCorrections: { original: string; corrected: string; note: string }[] = [];
 
         allCalls.forEach(call => {
             if (call.analysis && call.analysis.overall_score !== null) {
@@ -43,7 +45,7 @@ export async function GET() {
 
                 // Collect corrections (up to 3 total)
                 if (recentCorrections.length < 3 && call.analysis.corrections) {
-                    const callCorrections = call.analysis.corrections as any[];
+                    const callCorrections = call.analysis.corrections as Array<{ original: string; corrected: string; note: string }>;
                     if (Array.isArray(callCorrections)) {
                         for (const corr of callCorrections) {
                             if (recentCorrections.length < 3) {
@@ -122,7 +124,7 @@ export async function GET() {
             wordPreview
         }, { status: 200 });
 
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error("[GET /api/dashboard]", err);
         return NextResponse.json({ error: "Server error" }, { status: 500 });
     }

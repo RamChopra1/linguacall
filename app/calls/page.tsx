@@ -5,9 +5,10 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import CallRow from "@/components/calls/CallRow";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { Call } from "@/types/call";
 
 export default function CallsPage() {
-    const [calls, setCalls] = useState<any[]>([]);
+    const [calls, setCalls] = useState<Call[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {

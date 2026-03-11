@@ -5,11 +5,12 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
+import { UserProfile, CallSchedule } from "@/types/user";
 
 export default function SettingsPage() {
     const { user: clerkUser } = useUser();
-    const [profile, setProfile] = useState<any>(null);
-    const [schedule, setSchedule] = useState<any>(null);
+    const [profile, setProfile] = useState<UserProfile | null>(null);
+    const [schedule, setSchedule] = useState<CallSchedule | null>(null);
     const [isSaving, setIsSaving] = useState(false);
     const [phoneInput, setPhoneInput] = useState("");
     const [saveMessage, setSaveMessage] = useState("");
@@ -27,8 +28,8 @@ export default function SettingsPage() {
                         setSchedule(data.user.call_schedules[0]);
                     }
                 }
-            } catch (err) {
-                console.error(err);
+            } catch (_err) {
+                console.error(_err);
             }
         };
         fetchProfile();
@@ -48,7 +49,7 @@ export default function SettingsPage() {
             } else {
                 setSaveMessage("Error saving profile");
             }
-        } catch (err) {
+        } catch {
             setSaveMessage("Error saving profile");
         }
         setIsSaving(false);
@@ -59,8 +60,8 @@ export default function SettingsPage() {
             const res = await fetch("/api/stripe/portal", { method: "POST" });
             const data = await res.json();
             if (data.url) window.location.href = data.url;
-        } catch (err) {
-            console.error(err);
+        } catch (_err) {
+            console.error(_err);
         }
     };
 

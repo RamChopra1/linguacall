@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { stripe } from "@/lib/stripe";
+
+export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(req: Request) {
@@ -27,7 +29,7 @@ export async function POST(req: Request) {
         });
 
         return NextResponse.json({ url: portalSession.url });
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error("[POST /api/stripe/portal]", err);
         return NextResponse.json({ error: "Failed to create portal session" }, { status: 500 });
     }

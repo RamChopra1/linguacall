@@ -11,8 +11,16 @@ import {
     Legend
 } from "recharts";
 
+interface ScoreData {
+    date: string;
+    overall: number;
+    pronunciation: number;
+    vocabulary: number;
+    fluency: number;
+}
+
 interface ScoreChartProps {
-    data: any[]; // Array of structured call scores chronological
+    data: ScoreData[];
 }
 
 export default function ScoreChart({ data }: ScoreChartProps) {
@@ -24,12 +32,12 @@ export default function ScoreChart({ data }: ScoreChartProps) {
         );
     }
 
-    const CustomTooltip = ({ active, payload, label }: any) => {
+    const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: { color: string; name: string; value: number }[]; label?: string }) => {
         if (active && payload && payload.length) {
             return (
                 <div className="bg-[var(--surface)] border border-white/10 px-4 py-3 rounded-xl shadow-xl">
                     <p className="text-[var(--cream)] font-medium mb-3">{label}</p>
-                    {payload.map((entry: any, index: number) => (
+                    {payload.map((entry: { color: string; name: string; value: number }, index: number) => (
                         <div key={index} className="flex items-center gap-2 mb-1.5 text-sm">
                             <div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }} />
                             <span className="text-[var(--text-dim)]">{entry.name}:</span>

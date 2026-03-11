@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
     try {
         const { userId: clerkId } = await auth();
@@ -15,7 +17,8 @@ export async function GET() {
         if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
         return NextResponse.json({ user }, { status: 200 });
-    } catch (err) {
+    } catch (_err: unknown) {
+        console.error("[GET /api/users/me]", _err);
         return NextResponse.json({ error: "Server Error" }, { status: 500 });
     }
 }
@@ -32,7 +35,7 @@ export async function PATCH(req: Request) {
             return NextResponse.json({ error: "Missing fields" }, { status: 400 });
         }
 
-        const dataToUpdate: any = {};
+        const dataToUpdate: { phone_number?: string; subscription_tier?: string } = {};
         if (phone_number) dataToUpdate.phone_number = phone_number;
         if (subscription_tier) dataToUpdate.subscription_tier = subscription_tier;
 
@@ -42,7 +45,8 @@ export async function PATCH(req: Request) {
         });
 
         return NextResponse.json({ user }, { status: 200 });
-    } catch (err) {
+    } catch (_err: unknown) {
+        console.error("[PATCH /api/users/me]", _err);
         return NextResponse.json({ error: "Server Error" }, { status: 500 });
     }
 }
