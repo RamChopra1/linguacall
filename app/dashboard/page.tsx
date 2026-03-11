@@ -8,9 +8,28 @@ import CorrectionsPreview from "@/components/dashboard/CorrectionsPreview";
 import WordPreview from "@/components/dashboard/WordPreview";
 import { TestCallButton } from "@/components/dashboard/TestCallButton";
 import UpgradeBanner from "@/components/dashboard/UpgradeBanner";
+import { Call } from "@/types/call";
+import { Correction } from "@/types/analysis";
+import { Word } from "@/types/vocabulary";
+
+interface DashboardData {
+    profile: {
+        subscription_tier: string;
+    };
+    stats: {
+        totalCalls: number;
+        callsThisMonth: number;
+        avgScore: number;
+        wordsLearned: number;
+        dayStreak: number;
+    };
+    lastCall: Call | null;
+    recentCorrections: Correction[];
+    wordPreview: Word[];
+}
 
 export default function Dashboard() {
-    const [data, setData] = useState<any>(null);
+    const [data, setData] = useState<DashboardData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [showToast, setShowToast] = useState(false);
 

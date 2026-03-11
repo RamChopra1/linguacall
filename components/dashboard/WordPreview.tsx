@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 
+import { Word } from "@/types/vocabulary";
+
 interface WordPreviewProps {
-    words: any[]; // Typed generically for Prisma WordList
+    words: Word[];
 }
 
 export default function WordPreview({ words }: WordPreviewProps) {

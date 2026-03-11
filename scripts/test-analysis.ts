@@ -1,6 +1,6 @@
 import { analyzeCall } from "../lib/analysis";
 import { prisma } from "../lib/prisma";
-const dotenv = require("dotenv");
+import dotenv from "dotenv";
 
 // Load environment variables manually since Next.js isn't running this
 dotenv.config({ path: ".env.local" });

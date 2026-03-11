@@ -4,8 +4,16 @@ import { useEffect, useState, useMemo } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import ScoreChart from "@/components/progress/ScoreChart";
 
+interface ProgressChartData {
+    date: string;
+    overall: number;
+    pronunciation: number;
+    vocabulary: number;
+    fluency: number;
+}
+
 export default function ProgressPage() {
-    const [chartData, setChartData] = useState<any[]>([]);
+    const [chartData, setChartData] = useState<ProgressChartData[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -31,7 +39,7 @@ export default function ProgressPage() {
         if (!chartData || chartData.length === 0) return null;
 
         let bestSession = { date: "", score: 0 };
-        let totalPracticeMins = chartData.length * 10; // Approx 10 mins per call fallback
+        const totalPracticeMins = chartData.length * 10; // Approx 10 mins per call fallback
 
         chartData.forEach(call => {
             if (call.overall > bestSession.score) {

@@ -35,7 +35,7 @@ export async function GET(
         }
 
         return NextResponse.json({ call }, { status: 200 });
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error("[GET /api/calls/[id]]", err);
         return NextResponse.json(
             { error: "Failed to fetch call details" },

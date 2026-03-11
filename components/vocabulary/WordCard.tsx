@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { Check, XCircle } from "lucide-react";
 
+import { Word } from "@/types/vocabulary";
+
 interface WordCardProps {
-    word: any; // Prisma WordList model mapping later
+    word: Word;
     onMasteredToggle?: (id: string, isMastered: boolean) => void;
 }
 
@@ -57,7 +59,7 @@ export default function WordCard({ word, onMasteredToggle }: WordCardProps) {
                 {word.example && (
                     <div className="bg-black/20 p-4 rounded-lg border-l-2 border-[var(--text-dim)]/30 mb-6">
                         <p className="text-[var(--text-dim)] text-sm italic">
-                            "{word.example}"
+                            &quot;{word.example}&quot;
                         </p>
                     </div>
                 )}

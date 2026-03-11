@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
+
+export const dynamic = "force-dynamic";
+import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(req: NextRequest) {
@@ -17,15 +20,16 @@ export async function POST(req: NextRequest) {
             signature,
             process.env.STRIPE_WEBHOOK_SECRET
         );
-    } catch (err: any) {
-        console.error("⚠️ Webhook signature verification failed.", err.message);
+    } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Unknown error";
+        console.error("⚠️ Webhook signature verification failed.", message);
         return NextResponse.json({ error: "Webhook Error" }, { status: 400 });
     }
 
     try {
         switch (event.type) {
             case "checkout.session.completed": {
-                const session = event.data.object as any;
+                const session = event.data.object as Stripe.Checkout.Session;
                 const userId = session.metadata?.userId;
                 const customerId = session.customer as string;
 
@@ -42,7 +46,7 @@ export async function POST(req: NextRequest) {
             }
 
             case "customer.subscription.deleted": {
-                const subscription = event.data.object as any;
+                const subscription = event.data.object as Stripe.Subscription;
                 const customerId = subscription.customer as string;
 
                 const user = await prisma.user.findFirst({
@@ -59,7 +63,7 @@ export async function POST(req: NextRequest) {
             }
 
             case "invoice.payment_failed": {
-                const invoice = event.data.object as any;
+                const invoice = event.data.object as Stripe.Invoice;
                 const customerId = invoice.customer as string;
                 console.error(`Payment failed for Stripe customer: ${customerId}`);
                 // Implementation note: Keep user as Pro temporarily but log failure.

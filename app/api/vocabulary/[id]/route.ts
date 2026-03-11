@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
     req: NextRequest,
     { params }: { params: { id: string } }
@@ -48,7 +50,7 @@ export async function PATCH(
 
         return NextResponse.json({ word: updatedWord }, { status: 200 });
 
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error("[PATCH /api/vocabulary/[id]]", err);
         return NextResponse.json({ error: "Server error" }, { status: 500 });
     }

@@ -7,7 +7,7 @@ import { Check, X } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 
 export default function PricingPage() {
-    const { user, isLoaded } = useUser();
+    const { user } = useUser();
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
 

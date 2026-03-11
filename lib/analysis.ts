@@ -1,5 +1,6 @@
 import { anthropic } from "./anthropic";
 import { prisma } from "./prisma";
+import { Prisma } from "@prisma/client";
 import { ClaudeAnalysisResult } from "@/types/analysis";
 
 export async function analyzeCall(
@@ -13,7 +14,7 @@ export async function analyzeCall(
 
         // 1. Call Claude API securely
         const response = await anthropic.messages.create({
-            model: "claude-haiku-4-5-20251001" as any, // Cast to any to bypass strict type-checking on older SDK version
+            model: "claude-3-5-haiku-20241022", 
             max_tokens: 1500,
             temperature: 0.2, // Low temp for structured JSON output
             system: `You are an expert language coach analyzing a student's conversation practice session. Be encouraging but honest.\nAlways respond with valid JSON only. No markdown, no explanation.`,
@@ -26,7 +27,11 @@ export async function analyzeCall(
         });
 
         // 2. Extract and Parse the JSON response
-        let textResponse = (response.content[0] as any).text.trim();
+        const content = response.content[0];
+        if (content.type !== "text") {
+            throw new Error("Expected text response from Anthropic");
+        }
+        let textResponse = content.text.trim();
 
         // Sometimes Claude ignores the "No Markdown" prompt
         if (textResponse.startsWith("```json")) {
@@ -43,7 +48,7 @@ export async function analyzeCall(
         let parsedResult: ClaudeAnalysisResult;
         try {
             parsedResult = JSON.parse(textResponse);
-        } catch (e) {
+        } catch {
             console.error("[Analysis] Failed to parse Claude JSON response. Raw string:");
             console.error("--- RAW START ---");
             console.error(textResponse);
@@ -59,8 +64,8 @@ export async function analyzeCall(
                 pronunciation_score: parsedResult.pronunciation_score,
                 vocabulary_score: parsedResult.vocabulary_score,
                 fluency_score: parsedResult.fluency_score,
-                corrections: parsedResult.corrections as any,
-                new_words: parsedResult.new_words as any,
+                corrections: parsedResult.corrections as unknown as Prisma.InputJsonValue,
+                new_words: parsedResult.new_words as unknown as Prisma.InputJsonValue,
                 ai_feedback: parsedResult.ai_feedback,
             }
         });

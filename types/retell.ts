@@ -10,7 +10,7 @@ export interface RetellWebhookPayload {
         metadata?: {
             user_id?: string;
         };
-        [key: string]: any;
+        [key: string]: unknown;
     };
-    [key: string]: any;
+    [key: string]: unknown;
 }

@@ -198,7 +198,7 @@ export default async function LandingPage() {
                 id="how"
                 style={{ padding: "120px 60px", position: "relative" }}
             >
-                <div className="section-tag">// How it works</div>
+                <div className="section-tag">{"// How it works"}</div>
                 <h2 className="section-title">
                     Four steps to <em>fluency</em>
                 </h2>
@@ -278,7 +278,7 @@ export default async function LandingPage() {
 
             {/* ── FEATURES ─────────────────────────────────────────── */}
             <section id="features" style={{ padding: "120px 60px" }}>
-                <div className="section-tag">// Features</div>
+                <div className="section-tag">{"// Features"}</div>
                 <h2 className="section-title">
                     Built for <em>real</em> progress
                 </h2>
@@ -404,7 +404,7 @@ export default async function LandingPage() {
                 }}
             >
                 <div>
-                    <div className="section-tag">// Post-call report</div>
+                    <div className="section-tag">{"// Post-call report"}</div>
                     <h2 className="section-title">
                         Know exactly
                         <br />
@@ -604,7 +604,7 @@ export default async function LandingPage() {
             <section id="pricing" style={{ padding: "120px 60px" }}>
                 <div style={{ textAlign: "center", marginBottom: 64 }}>
                     <div className="section-tag" style={{ textAlign: "center" }}>
-            // Pricing
+                        {"// Pricing"}
                     </div>
                     <h2 className="section-title" style={{ textAlign: "center" }}>
                         Simple, honest <em>pricing</em>

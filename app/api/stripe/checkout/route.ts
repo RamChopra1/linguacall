@@ -3,6 +3,8 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import { stripe, PRO_PLAN } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: Request) {
     try {
         const { userId: clerkId } = await auth();
@@ -53,7 +55,7 @@ export async function POST(req: Request) {
         }
 
         return NextResponse.json({ url: checkoutSession.url });
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error("[POST /api/stripe/checkout]", err);
         return NextResponse.json({ error: "Failed to create checkout session" }, { status: 500 });
     }
