@@ -1,215 +1,107 @@
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
-import Link from "next/link";
+"use client";
 
-export default async function DashboardPage() {
-    const { userId } = await auth();
-    if (!userId) redirect("/sign-in");
+import { useEffect, useState } from "react";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import StatsRow from "@/components/dashboard/StatsRow";
+import LastCallCard from "@/components/dashboard/LastCallCard";
+import CorrectionsPreview from "@/components/dashboard/CorrectionsPreview";
+import WordPreview from "@/components/dashboard/WordPreview";
+import { TestCallButton } from "@/components/dashboard/TestCallButton";
+
+export default function Dashboard() {
+    const [data, setData] = useState<any>(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchDashboardData = async () => {
+            try {
+                const res = await fetch("/api/dashboard");
+                if (res.ok) {
+                    const json = await res.json();
+                    setData(json);
+                }
+            } catch (err) {
+                console.error("Failed to load dashboard data", err);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchDashboardData();
+    }, []);
+
+    if (isLoading) {
+        return (
+            <DashboardLayout>
+                <div className="flex h-[60vh] items-center justify-center">
+                    <div className="w-8 h-8 flex border-2 border-[var(--coral)] border-t-transparent rounded-full animate-spin" />
+                </div>
+            </DashboardLayout>
+        );
+    }
+
+    if (!data) {
+        return (
+            <DashboardLayout>
+                <div className="text-center text-[var(--text-dim)] pt-20">
+                    Failed to load dashboard
+                </div>
+            </DashboardLayout>
+        );
+    }
 
     return (
-        <div
-            style={{
-                minHeight: "100vh",
-                backgroundColor: "var(--midnight, #1A1208)",
-                color: "var(--cream, #F5EDD8)",
-            }}
-        >
-            {/* Navbar */}
-            <header
-                style={{
-                    backgroundColor: "var(--midnight, #1A1208)",
-                    borderBottom: "1px solid rgba(255,255,255,0.06)",
-                    padding: "0 48px",
-                    height: "64px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                }}
-            >
-                {/* Logo — text only, no icon */}
-                <span
-                    style={{
-                        fontFamily: "var(--font-playfair), 'Playfair Display', serif",
-                        fontWeight: 700,
-                        fontSize: "22px",
-                    }}
-                >
-                    <span style={{ color: "var(--cream, #F5EDD8)" }}>Lingua</span>
-                    <span style={{ color: "var(--coral, #E8673A)" }}>Call</span>
-                </span>
-
-                {/* Nav — Dashboard only until other pages exist */}
-                <nav style={{ display: "flex", alignItems: "center", gap: "24px" }}>
-                    <Link
-                        href="/dashboard"
-                        style={{
-                            color: "var(--coral, #E8673A)",
-                            fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
-                            fontSize: "14px",
-                            fontWeight: 500,
-                            textDecoration: "none",
-                        }}
-                    >
-                        Dashboard
-                    </Link>
-                </nav>
-            </header>
-
-            {/* Main content */}
-            <main style={{ maxWidth: "1024px", margin: "0 auto", padding: "48px 24px" }}>
-
-                {/* Greeting */}
-                <div style={{ marginBottom: "40px" }}>
-                    <h1
-                        style={{
-                            fontFamily: "var(--font-playfair), 'Playfair Display', serif",
-                            fontWeight: 700,
-                            fontSize: "40px",
-                            color: "var(--cream, #F5EDD8)",
-                            marginBottom: "8px",
-                        }}
-                    >
-                        Good morning 👋
-                    </h1>
-                    <p
-                        style={{
-                            fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
-                            color: "var(--text-dim, #9A8A72)",
-                            fontSize: "15px",
-                        }}
-                    >
-                        Your next call is scheduled. Keep your streak going.
+        <DashboardLayout>
+            {/* Header Area */}
+            <div className="mb-10">
+                <h1 className="font-playfair text-4xl text-[var(--cream)] mb-2">
+                    Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}
+                </h1>
+                <div className="flex items-center gap-3">
+                    <p className="text-[var(--text-dim)]">
+                        Here is your learning summary
                     </p>
-                </div>
-
-                {/* Onboarding CTA card */}
-                <div
-                    style={{
-                        backgroundColor: "var(--surface, #2C2015)",
-                        border: "1px solid rgba(255,255,255,0.06)",
-                        borderRadius: "8px",
-                        padding: "32px",
-                        marginBottom: "32px",
-                    }}
-                >
-                    {/* Badge */}
-                    <div
-                        style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "6px",
-                            backgroundColor: "rgba(232,103,58,0.12)",
-                            color: "var(--coral, #E8673A)",
-                            border: "1px solid rgba(232,103,58,0.25)",
-                            borderRadius: "100px",
-                            fontFamily: "var(--font-dm-mono), 'DM Mono', monospace",
-                            fontSize: "12px",
-                            padding: "4px 12px",
-                            marginBottom: "16px",
-                        }}
-                    >
-                        🎉 Welcome to LinguaCall!
-                    </div>
-
-                    {/* Heading */}
-                    <h2
-                        style={{
-                            fontFamily: "var(--font-playfair), 'Playfair Display', serif",
-                            fontWeight: 700,
-                            fontSize: "24px",
-                            color: "var(--cream, #F5EDD8)",
-                            marginBottom: "8px",
-                        }}
-                    >
-                        Complete your setup
-                    </h2>
-
-                    {/* Subtext */}
-                    <p
-                        style={{
-                            fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
-                            color: "var(--text-dim, #9A8A72)",
-                            fontSize: "15px",
-                            marginBottom: "24px",
-                            maxWidth: "480px",
-                        }}
-                    >
-                        Choose your language, accent, and call schedule to get your first AI
-                        coaching call.
-                    </p>
-
-                    {/* CTA button */}
-                    <Link
-                        href="/onboarding"
-                        style={{
-                            display: "inline-block",
-                            backgroundColor: "var(--coral, #E8673A)",
-                            color: "#ffffff",
-                            fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
-                            fontWeight: 500,
-                            fontSize: "15px",
-                            padding: "14px 28px",
-                            borderRadius: "4px",
-                            textDecoration: "none",
-                        }}
-                    >
-                        Set Up My Calls →
-                    </Link>
-                </div>
-
-                {/* Stats grid */}
-                <div
-                    style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(4, 1fr)",
-                        gap: "2px",
-                        marginBottom: "32px",
-                    }}
-                >
-                    {stats.map((stat) => (
-                        <div
-                            key={stat.label}
-                            style={{
-                                backgroundColor: "var(--surface, #2C2015)",
-                                border: "1px solid rgba(255,255,255,0.06)",
-                                borderRadius: "8px",
-                                padding: "20px",
-                            }}
-                        >
-                            <p
-                                style={{
-                                    fontFamily: "var(--font-dm-mono), 'DM Mono', monospace",
-                                    fontSize: "11px",
-                                    color: "var(--text-dim, #9A8A72)",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.08em",
-                                    marginBottom: "8px",
-                                }}
-                            >
-                                {stat.label}
-                            </p>
-                            <p
-                                style={{
-                                    fontFamily: "var(--font-playfair), 'Playfair Display', serif",
-                                    fontSize: "28px",
-                                    fontWeight: 700,
-                                    color: "var(--cream, #F5EDD8)",
-                                }}
-                            >
-                                {stat.value}
-                            </p>
+                    {data.lastCall && data.lastCall.status === "scheduled" && (
+                        <div className="flex items-center gap-2 bg-[var(--coral)]/10 text-[var(--coral)] px-3 py-1 rounded-full text-sm font-medium">
+                            <span className="w-2 h-2 rounded-full bg-[var(--coral)] animate-pulse" />
+                            Live Call Setup
                         </div>
-                    ))}
+                    )}
                 </div>
-            </main>
-        </div>
+            </div>
+
+            {/* Test Call Trigger */}
+            <TestCallButton />
+
+            {/* Stats Row */}
+            <div className="mb-10">
+                <StatsRow
+                    totalCalls={data.stats.totalCalls}
+                    avgScore={data.stats.avgScore}
+                    wordsLearned={data.stats.wordsLearned}
+                    dayStreak={data.stats.dayStreak}
+                />
+            </div>
+
+            {/* Main Content Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+                {/* Left Column */}
+                <div className="flex flex-col gap-8">
+                    <LastCallCard call={data.lastCall} />
+                </div>
+
+                {/* Right Column */}
+                <div className="flex flex-col gap-8">
+                    {data.recentCorrections?.length > 0 && (
+                        <CorrectionsPreview corrections={data.recentCorrections} />
+                    )}
+                </div>
+            </div>
+
+            {/* Bottom Full Width Area */}
+            {data.wordPreview?.length > 0 && (
+                <WordPreview words={data.wordPreview} />
+            )}
+        </DashboardLayout>
     );
 }
-
-const stats = [
-    { label: "Total Calls", value: "0" },
-    { label: "Avg Score", value: "—" },
-    { label: "Words Learned", value: "0" },
-    { label: "Day Streak", value: "0 🔥" },
-];
-
