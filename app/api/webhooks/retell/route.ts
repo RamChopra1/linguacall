@@ -70,6 +70,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             }
         });
 
+        // Log call quality metrics for debugging
+        console.log('[CallQuality]', {
+            callId: callData.call_id,
+            durationSecs: durationSecs,
+            disconnectionReason: callData.disconnection_reason,
+            callCost: callData.call_cost,
+            transcript_length: callData.transcript?.length ?? 0,
+        });
+
         // Trigger analysis pipeline entirely asynchronously so webhook responds FAST
         // Anthropic requests take 5-10 seconds depending on Haiku capacity
         try {

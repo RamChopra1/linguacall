@@ -70,7 +70,7 @@ export const initiateLanguageCalls = inngest.createFunction(
                     });
 
                     const isPro = schedule.user.subscription_tier === "pro";
-                    const maxCalls = isPro ? 8 : 4;
+                    const maxCalls = isPro ? 8 : 7; // Temporarily increased for testing
 
                     if (callsThisMonth >= maxCalls) {
                         console.log(`[initiateLanguageCalls] Skipping user ${schedule.user.id} - monthly limit reached.`);
@@ -78,7 +78,14 @@ export const initiateLanguageCalls = inngest.createFunction(
                     }
 
                     // Trigger the Retell phone call!
-                    await initiateCall(schedule.user_id, schedule.user.phone_number, schedule.user.target_language);
+                    await initiateCall(
+                        schedule.user_id, 
+                        schedule.user.phone_number, 
+                        schedule.user.target_language,
+                        schedule.user.target_accent || "Standard",
+                        schedule.user.proficiency || "Beginner",
+                        schedule.user.full_name || "Student"
+                    );
                     triggered++;
                     console.log(`[initiateLanguageCalls] Triggered call for user ${schedule.user_id}`);
 

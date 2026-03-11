@@ -44,7 +44,10 @@ export async function analyzeCall(
         try {
             parsedResult = JSON.parse(textResponse);
         } catch (e) {
-            console.error("[Analysis] Failed to parse Claude JSON response:", textResponse);
+            console.error("[Analysis] Failed to parse Claude JSON response. Raw string:");
+            console.error("--- RAW START ---");
+            console.error(textResponse);
+            console.error("--- RAW END ---");
             throw new Error("Invalid JSON from Claude");
         }
 

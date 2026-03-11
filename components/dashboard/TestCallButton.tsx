@@ -108,13 +108,27 @@ export function TestCallButton() {
                         {message}
                     </span>
                 )}
-
-                {error && (
-                    <span style={{ color: "#E84040", fontSize: "14px", fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif" }}>
-                        {error}
-                    </span>
-                )}
             </div>
+
+            {error && (
+                <div style={{
+                    marginTop: "24px",
+                    backgroundColor: "var(--surface, #2C2015)",
+                    border: "1px solid #E84040",
+                    borderRadius: "8px",
+                    padding: "16px",
+                }}>
+                    <p style={{
+                        color: "#E84040",
+                        fontSize: "14px",
+                        fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
+                        margin: 0,
+                        fontWeight: 500
+                    }}>
+                        {error}
+                    </p>
+                </div>
+            )}
         </div>
     );
 }
