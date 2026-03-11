@@ -37,7 +37,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         });
 
         const isPro = user.subscription_tier === "pro";
-        const maxCalls = isPro ? 8 : 4;
+        const maxCalls = isPro ? 8 : 7; // Temporarily increased for testing
 
         if (callsThisMonth >= maxCalls) {
             return NextResponse.json(
@@ -47,13 +47,20 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         }
         // -----------------------------------
 
-        const callId = await initiateCall(user.id, user.phone_number, user.target_language);
+        const callId = await initiateCall(
+            user.id, 
+            user.phone_number, 
+            user.target_language,
+            user.target_accent || "Standard",
+            user.proficiency || "Beginner",
+            user.full_name || "Student"
+        );
 
         return NextResponse.json({ success: true, callId }, { status: 200 });
     } catch (err: any) {
         console.error("[POST /api/calls/trigger]", err);
         return NextResponse.json(
-            { error: err.message || "Failed to trigger call" },
+            { error: "Call failed to connect. Please try again.", details: err.message },
             { status: 500 }
         );
     }
