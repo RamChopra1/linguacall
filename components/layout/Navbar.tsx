@@ -54,7 +54,6 @@ export default function Navbar() {
                 {/* User Profile & Mobile Toggle */}
                 <div className="flex items-center gap-4">
                     <UserButton
-                        afterSignOutUrl="/"
                         appearance={{
                             elements: {
                                 userButtonAvatarBox: "w-8 h-8 rounded-full border border-white/10"
