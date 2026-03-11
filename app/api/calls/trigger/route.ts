@@ -25,6 +25,28 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             }, { status: 400 });
         }
 
+        // --- ENFORCE SUBSCRIPTION LIMITS ---
+        const now = new Date();
+        const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+        const callsThisMonth = await prisma.call.count({
+            where: {
+                user_id: user.id,
+                created_at: { gte: firstDayOfMonth }
+            }
+        });
+
+        const isPro = user.subscription_tier === "pro";
+        const maxCalls = isPro ? 8 : 4;
+
+        if (callsThisMonth >= maxCalls) {
+            return NextResponse.json(
+                { error: "Call limit reached", upgradeUrl: "/pricing" },
+                { status: 403 }
+            );
+        }
+        // -----------------------------------
+
         const callId = await initiateCall(user.id, user.phone_number, user.target_language);
 
         return NextResponse.json({ success: true, callId }, { status: 200 });

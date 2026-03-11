@@ -53,7 +53,7 @@ export default function CallRow({ call }: CallRowProps) {
             {/* Language & Duration */}
             <div className="flex flex-col mb-3 md:mb-0 w-32">
                 <span className="text-[var(--cream)] mb-0.5">{language}</span>
-                <span className="text-[var(--text-dim)]">{durationMins} min</span>
+                <span className="text-[var(--text-dim)] hidden md:block">{durationMins} min</span>
             </div>
 
             {/* Score */}

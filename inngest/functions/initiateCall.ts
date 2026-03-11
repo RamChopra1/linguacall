@@ -60,6 +60,23 @@ export const initiateLanguageCalls = inngest.createFunction(
 
                     if (recentCall) continue;
 
+                    // ENFORCE LIMITS
+                    const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+                    const callsThisMonth = await prisma.call.count({
+                        where: {
+                            user_id: schedule.user.id,
+                            created_at: { gte: firstDayOfMonth }
+                        }
+                    });
+
+                    const isPro = schedule.user.subscription_tier === "pro";
+                    const maxCalls = isPro ? 8 : 4;
+
+                    if (callsThisMonth >= maxCalls) {
+                        console.log(`[initiateLanguageCalls] Skipping user ${schedule.user.id} - monthly limit reached.`);
+                        continue;
+                    }
+
                     // Trigger the Retell phone call!
                     await initiateCall(schedule.user_id, schedule.user.phone_number, schedule.user.target_language);
                     triggered++;
