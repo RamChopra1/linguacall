@@ -38,8 +38,7 @@ export async function POST(): Promise<NextResponse> {
             }
         });
 
-        const isPro = user.subscription_tier === "pro";
-        const maxCalls = isPro ? 8 : 7; // Temporarily increased for testing
+        const maxCalls = 8; // Increased from 7 for testing as requested
 
         if (callsThisMonth >= maxCalls) {
             return NextResponse.json(
