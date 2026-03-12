@@ -9,6 +9,7 @@ export const LANGUAGE_OPTIONS: LanguageOption[] = [
     { language: "Portuguese", flag: "🇧🇷", speakers: "263 million" },
     { language: "Japanese", flag: "🇯🇵", speakers: "125 million" },
     { language: "German", flag: "🇩🇪", speakers: "132 million" },
+    { language: "English", flag: "🇺🇸", speakers: "1.5 billion" },
 ];
 
 // ── Accents by language ────────────────────────────────────────────────────
@@ -40,6 +41,11 @@ export const ACCENT_OPTIONS: Record<Language, AccentOption[]> = {
         { accent: "Berliner", region: "Northern Standard German spoken in Berlin" },
         { accent: "Bavarian", region: "Southern dialect spoken in Munich and Bavaria" },
         { accent: "Austrian", region: "Austrian Standard German spoken in Vienna" },
+    ],
+    English: [
+        { accent: "American", region: "Standard American English (General American)" },
+        { accent: "British", region: "Standard British English (RP / Southern)" },
+        { accent: "Australian", region: "Standard Australian English" },
     ],
 };
 

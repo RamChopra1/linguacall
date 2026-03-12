@@ -94,6 +94,14 @@ export async function initiateCall(
             } else {
                 begin_message = `Bonjour ${userName}! C'est Claire de LinguaCall. Comment tu vas aujourd'hui?`;
             }
+        } else if (langLower === "english") {
+            if (accentLower === "british") {
+                begin_message = `Cheers ${userName}! This is James from LinguaCall. How are you getting on today?`;
+            } else if (accentLower === "australian") {
+                begin_message = `G'day ${userName}! This is James from LinguaCall. How's it going today?`;
+            } else {
+                begin_message = `Hey ${userName}! This is James from LinguaCall. How are you doing today?`;
+            }
         }
 
         // Call Retell API

@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 
 // ── Validation schema ──────────────────────────────────────────────────────
 
-const VALID_LANGUAGES = ["French", "Spanish", "Mandarin", "Portuguese", "Japanese", "German"] as const;
+const VALID_LANGUAGES = ["French", "Spanish", "Mandarin", "Portuguese", "Japanese", "German", "English"] as const;
 const VALID_LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
 const VALID_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 

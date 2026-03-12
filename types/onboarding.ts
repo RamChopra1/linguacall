@@ -6,7 +6,8 @@ export type Language =
     | "Mandarin"
     | "Portuguese"
     | "Japanese"
-    | "German";
+    | "German"
+    | "English";
 
 export type ProficiencyLevel = "Beginner" | "Intermediate" | "Advanced";
 
