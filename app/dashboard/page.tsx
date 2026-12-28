@@ -31,6 +31,7 @@ interface DashboardData {
 export default function Dashboard() {
     const [data, setData] = useState<DashboardData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
     const [showToast, setShowToast] = useState(false);
 
     useEffect(() => {
@@ -38,41 +39,31 @@ export default function Dashboard() {
             try {
                 const res = await fetch("/api/dashboard");
                 if (res.ok) {
-                    const json = await res.json();
-                    setData(json);
+                    setData(await res.json());
+                } else if (res.status === 404) {
+                    // Signed in, but no LinguaCall profile yet: send them to set one up
+                    window.location.replace("/onboarding");
+                    return;
+                } else {
+                    setError("We couldn't reach your data. Please try again in a few minutes.");
                 }
             } catch (err) {
                 console.error("Failed to load dashboard data", err);
-            } finally {
-                setIsLoading(false);
+                setError("We couldn't connect. Check your internet connection and try again.");
             }
+            setIsLoading(false);
         };
 
-        const checkUpgradeAndFetch = async () => {
-            if (typeof window !== "undefined") {
-                const searchParams = new URLSearchParams(window.location.search);
-                if (searchParams.get("upgraded") === "true") {
-                    try {
-                        const upgradeRes = await fetch("/api/users/me", {
-                            method: "PATCH",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ subscription_tier: "pro" })
-                        });
+        // Stripe sends people back here after payment. The Stripe webhook upgrades the account;
+        // this page only shows a message.
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("upgraded") === "true") {
+            setShowToast(true);
+            setTimeout(() => setShowToast(false), 5000);
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
 
-                        if (upgradeRes.ok) {
-                            setShowToast(true);
-                            setTimeout(() => setShowToast(false), 5000);
-                            window.history.replaceState({}, document.title, window.location.pathname);
-                        }
-                    } catch (err) {
-                        console.error("Failed to process upgrade", err);
-                    }
-                }
-            }
-            await fetchDashboardData();
-        };
-
-        checkUpgradeAndFetch();
+        fetchDashboardData();
     }, []);
 
     if (isLoading) {
@@ -89,7 +80,7 @@ export default function Dashboard() {
         return (
             <DashboardLayout>
                 <div className="text-center text-[var(--text-dim)] pt-20">
-                    Failed to load dashboard
+                    {error || "Failed to load dashboard"}
                 </div>
             </DashboardLayout>
         );
@@ -99,7 +90,7 @@ export default function Dashboard() {
         <DashboardLayout>
             {showToast && (
                 <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[var(--surface)] border border-[var(--sage)] shadow-sm px-4 py-2 rounded-lg flex items-center gap-2 transition-all">
-                    <span className="text-[var(--sage)] font-medium">Welcome to Pro! 🎉</span>
+                    <span className="text-[var(--sage)] font-medium">Payment received. Your Pro plan will be active shortly.</span>
                 </div>
             )}
 

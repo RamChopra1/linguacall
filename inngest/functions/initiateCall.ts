@@ -1,6 +1,7 @@
 import { inngest } from "../client";
 import { prisma } from "@/lib/prisma";
 import { initiateCall } from "@/lib/retell";
+import { isCallDue } from "@/lib/schedule";
 
 export const initiateLanguageCalls = inngest.createFunction(
     { id: "initiate-language-calls" },
@@ -24,28 +25,8 @@ export const initiateLanguageCalls = inngest.createFunction(
                 }
 
                 try {
-                    // Localize current time to the user's specific timezone to verify if it's their call time
-                    const userDate = new Intl.DateTimeFormat('en-US', {
-                        timeZone: schedule.timezone,
-                        weekday: 'short', // e.g., "Mon"
-                        hour: 'numeric',
-                        minute: '2-digit',
-                        hour12: true // e.g., "8:00 AM"
-                    }).format(now);
-
-                    const [weekdaySection, timeSection] = userDate.split(', ');
-
-                    // Does the user want a call on this day?
-                    if (!schedule.days_of_week.includes(weekdaySection)) {
-                        continue;
-                    }
-
-                    // Does the current time match their configured 15-min slot exactly?
-                    // Handle edge cases formatting differences like "8:00 AM" vs "8:00 AM"
-                    const normalizedCurrentTime = timeSection.replace(/\u202F/g, ' ').toUpperCase();
-                    const normalizedScheduledTime = schedule.time_slot.toUpperCase();
-
-                    if (normalizedCurrentTime !== normalizedScheduledTime) {
+                    // Is it this user's chosen day and time, in their own timezone?
+                    if (!isCallDue(now, schedule)) {
                         continue;
                     }
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
+import Retell from "retell-sdk";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -16,13 +16,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        // Verify HMAC SHA256 Signature
-        const expectedSignature = crypto
-            .createHmac("sha256", process.env.RETELL_API_KEY)
-            .update(rawBody)
-            .digest("hex");
-
-        if (signature !== expectedSignature) {
+        // The signature header is "v=<timestamp>,d=<digest>" and the digest covers body + timestamp,
+        // so use Retell's own check. It also rejects messages older than 5 minutes.
+        const isValid = await Retell.verify(rawBody, process.env.RETELL_API_KEY, signature);
+        if (!isValid) {
             console.error("[RetellWebhook] Invalid signature");
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }

@@ -14,7 +14,7 @@ export async function analyzeCall(
 
         // 1. Call Claude API securely
         const response = await anthropic.messages.create({
-            model: "claude-3-5-haiku-20241022", 
+            model: "claude-haiku-4-5-20251001",
             max_tokens: 1500,
             temperature: 0.2, // Low temp for structured JSON output
             system: `You are an expert language coach analyzing a student's conversation practice session. Be encouraging but honest.\nAlways respond with valid JSON only. No markdown, no explanation.`,

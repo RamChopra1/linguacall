@@ -1,4 +1,5 @@
 import Retell from "retell-sdk";
+import { normalizePhone } from "./phone";
 import { prisma } from "./prisma";
 
 // Type wrapper to safely pass override_agent_config without using 'any'
@@ -59,6 +60,11 @@ export async function initiateCall(
     userName: string
 ): Promise<string> {
     try {
+        const toNumber = normalizePhone(phoneNumber);
+        if (!toNumber) {
+            throw new Error("Phone number must include the country code, like +14165550123");
+        }
+
         const agentId = getAgentId(language);
 
         // Determine backchannel words
@@ -107,7 +113,7 @@ export async function initiateCall(
         // Call Retell API
         const callParams: ExtendedCallParams = {
             from_number: process.env.TWILIO_FROM_NUMBER || "+1REPLACE_ME",
-            to_number: phoneNumber,
+            to_number: toNumber,
             override_agent_id: agentId,
             retell_llm_dynamic_variables: {
                 user_name: userName,

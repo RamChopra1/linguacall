@@ -98,7 +98,7 @@ export default function ScoreChart({ data }: ScoreChartProps) {
                     <Line
                         type="monotone"
                         dataKey="pronunciation"
-                        name="Pronunciation"
+                        name="Pronunciation (estimate)"
                         stroke="var(--sage)"
                         strokeWidth={3}
                         dot={false}

@@ -78,7 +78,7 @@ export default function CallDetailPage() {
                 <>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
                         <ScoreBar label="Overall Score" score={analysis.overall_score || 0} />
-                        <ScoreBar label="Pronunciation" score={analysis.pronunciation_score || 0} />
+                        <ScoreBar label="Pronunciation (estimate)" score={analysis.pronunciation_score || 0} />
                         <ScoreBar label="Vocabulary" score={analysis.vocabulary_score || 0} />
                         <ScoreBar label="Fluency" score={analysis.fluency_score || 0} />
                     </div>

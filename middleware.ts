@@ -4,7 +4,9 @@ const isPublicRoute = createRouteMatcher([
     "/",
     "/sign-in(.*)",
     "/sign-up(.*)",
-    "/api/webhooks(.*)",
+    "/pricing",
+    "/api/webhooks(.*)", // each webhook checks its own signature
+    "/api/inngest(.*)", // Inngest has no user session; its SDK checks INNGEST_SIGNING_KEY
 ]);
 
 export default clerkMiddleware(async (auth, request) => {
