@@ -213,7 +213,7 @@ export default async function LandingPage() {
                         { num: "01", icon: "🌍", title: "Pick your language", desc: "Choose from 12 languages and select the exact accent you want to master — Parisian French, Mexican Spanish, and more." },
                         { num: "02", icon: "📅", title: "Book your slot", desc: "Set a recurring time that fits your routine. Monday mornings, lunch breaks, evening commutes — your call arrives like clockwork." },
                         { num: "03", icon: "📞", title: "We call you", desc: "At your booked time, your phone rings. Pick up and have a natural 20-minute conversation with your AI native coach." },
-                        { num: "04", icon: "📊", title: "See your report", desc: "After every call, get a full breakdown — pronunciation score, grammar corrections, new words learned, and personalised advice." },
+                        { num: "04", icon: "📊", title: "See your report", desc: "After every call, get a full breakdown — speaking scores, grammar corrections, new words learned, and personalised advice." },
                     ].map((step, i, arr) => (
                         <div
                             key={step.num}
@@ -320,7 +320,7 @@ export default async function LandingPage() {
                         {
                             icon: "📊",
                             title: "Post-call reports",
-                            desc: "After every call: pronunciation score, exact corrections with explanations, new words to review, and a personal feedback paragraph.",
+                            desc: "After every call: speaking scores, exact corrections with explanations, new words to review, and a personal feedback paragraph.",
                             featured: false,
                             radius: "0 0 12px 0",
                         },
@@ -471,7 +471,7 @@ export default async function LandingPage() {
                     >
                         {[
                             { label: "Overall", value: 82, good: true },
-                            { label: "Pronunciation", value: 74, good: false },
+                            { label: "Pronunciation (est.)", value: 74, good: false },
                             { label: "Vocabulary", value: 88, good: true },
                             { label: "Fluency", value: 71, good: false },
                         ].map((sc) => (

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
+import { normalizePhone } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -29,19 +30,19 @@ export async function PATCH(req: Request) {
         if (!clerkId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
         const body = await req.json();
-        const { phone_number, subscription_tier } = body;
+        const phone_number = normalizePhone(body?.phone_number);
 
-        if (!phone_number && !subscription_tier) {
-            return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+        // subscription_tier is deliberately not accepted here: only the Stripe webhook may change it.
+        if (!phone_number) {
+            return NextResponse.json(
+                { error: "Enter a full phone number with country code, like +14165550123" },
+                { status: 400 }
+            );
         }
-
-        const dataToUpdate: { phone_number?: string; subscription_tier?: string } = {};
-        if (phone_number) dataToUpdate.phone_number = phone_number;
-        if (subscription_tier) dataToUpdate.subscription_tier = subscription_tier;
 
         const user = await prisma.user.update({
             where: { clerk_id: clerkId },
-            data: dataToUpdate
+            data: { phone_number }
         });
 
         return NextResponse.json({ user }, { status: 200 });

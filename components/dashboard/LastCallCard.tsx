@@ -28,7 +28,7 @@ export default function LastCallCard({ call }: LastCallCardProps) {
     const analysis = call.analysis;
     const scores = [
         { label: "Overall", value: analysis?.overall_score || 0 },
-        { label: "Pronunciation", value: analysis?.pronunciation_score || 0 },
+        { label: "Pronunciation (estimate)", value: analysis?.pronunciation_score || 0 },
         { label: "Vocabulary", value: analysis?.vocabulary_score || 0 },
         { label: "Fluency", value: analysis?.fluency_score || 0 },
     ];

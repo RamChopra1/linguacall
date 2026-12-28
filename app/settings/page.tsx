@@ -44,10 +44,13 @@ export default function SettingsPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ phone_number: phoneInput })
             });
+            const data = await res.json().catch(() => null);
             if (res.ok) {
+                setProfile(data.user);
+                setPhoneInput(data.user.phone_number);
                 setSaveMessage("Profile saved successfully");
             } else {
-                setSaveMessage("Error saving profile");
+                setSaveMessage(data?.error || "Error saving profile");
             }
         } catch {
             setSaveMessage("Error saving profile");

@@ -114,7 +114,7 @@ export default function PricingPage() {
                         <div className="flex-grow">
                             <ul className="flex flex-col gap-4 mb-8 text-[var(--cream)]">
                                 <li className="flex items-center gap-3"><Check className="text-[var(--sage)] w-5 h-5" /> 8 AI calls per month</li>
-                                <li className="flex items-center gap-3"><Check className="text-[var(--sage)] w-5 h-5" /> Detailed pronunciation analysis</li>
+                                <li className="flex items-center gap-3"><Check className="text-[var(--sage)] w-5 h-5" /> Detailed speaking feedback</li>
                                 <li className="flex items-center gap-3"><Check className="text-[var(--sage)] w-5 h-5" /> Vocabulary tracking</li>
                                 <li className="flex items-center gap-3"><Check className="text-[var(--sage)] w-5 h-5" /> Progress charts</li>
                                 <li className="flex items-center gap-3"><Check className="text-[var(--sage)] w-5 h-5" /> 6 languages</li>
